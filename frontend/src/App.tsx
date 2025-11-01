@@ -1,0 +1,66 @@
+import { Suspense, lazy } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import LoadingSpinner from './components/ui/LoadingSpinner';
+
+// Layouts
+import PublicLayout from './layouts/PublicLayout';
+import DashboardLayout from './layouts/DashboardLayout';
+import BusinessLayout from './layouts/BusinessLayout';
+
+// Public pages
+const HomePage = lazy(() => import('./pages/public/HomePage'));
+const DiscoverPage = lazy(() => import('./pages/public/DiscoverPage'));
+const BusinessInfoPage = lazy(() => import('./pages/public/BusinessInfoPage'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+
+// User dashboard pages
+const UserDashboard = lazy(() => import('./pages/user/UserDashboard'));
+const UserProfile = lazy(() => import('./pages/user/UserProfile'));
+const UserPlanning = lazy(() => import('./pages/user/UserPlanning'));
+const UserBadges = lazy(() => import('./pages/user/UserBadges')); // ✅ AJOUTÉ
+
+// Business dashboard pages
+const BusinessDashboard = lazy(() => import('./pages/business/BusinessDashboard'));
+const BusinessEmployees = lazy(() => import('./pages/business/BusinessEmployees'));
+const BusinessChallenges = lazy(() => import('./pages/business/BusinessChallenges'));
+
+function App() {
+  return (
+    <AuthProvider>
+      <Suspense fallback={<LoadingSpinner />}>
+        <Routes>
+          {/* 🌍 Routes publiques */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/discover" element={<DiscoverPage />} />
+            <Route path="/business-info" element={<BusinessInfoPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
+
+          {/* 👤 Tableau de bord utilisateur */}
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<UserDashboard />} />
+            <Route path="profile" element={<UserProfile />} />
+            <Route path="planning" element={<UserPlanning />} />
+            <Route path="badges" element={<UserBadges />} /> {/* ✅ Nouvelle route */}
+          </Route>
+
+          {/* 🏢 Tableau de bord entreprise */}
+          <Route path="/business" element={<BusinessLayout />}>
+            <Route index element={<BusinessDashboard />} />
+            <Route path="employees" element={<BusinessEmployees />} />
+            <Route path="challenges" element={<BusinessChallenges />} />
+          </Route>
+
+          {/* 🚧 Fallback route pour rediriger les chemins inconnus */}
+          <Route path="*" element={<Navigate to="/" replace />} /> {/* ✅ Corrigé */}
+        </Routes>
+      </Suspense>
+    </AuthProvider>
+  );
+}
+
+export default App;
