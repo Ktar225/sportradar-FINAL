@@ -104,9 +104,14 @@ app.use("/api/businessDashboard", businessDashboardRoutes);
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(path.join(__dirname, "../frontend/dist")));
 
-  // ⚙️ FIX Render & path-to-regexp : utiliser /* au lieu de *
-  app.get("/*", (req, res) => {
-    res.sendFile(path.resolve(__dirname, "../frontend", "dist", "index.html"));
+  // ✅ Middleware fallback : capture les routes non API pour le SPA
+  app.use((req, res, next) => {
+    if (req.method === "GET" && !req.path.startsWith("/api")) {
+      return res.sendFile(
+        path.resolve(__dirname, "../frontend", "dist", "index.html")
+      );
+    }
+    next();
   });
 }
 
