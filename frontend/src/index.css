@@ -4,23 +4,51 @@
 
 @layer utilities {
 
-  @keyframes fade-in-up {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
+  /* === ANIMATIONS === */
 
-    to {
+  @keyframes zoom-slow {
+    0% {
+      transform: scale(1);
+    }
+    100% {
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-in-up {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
       opacity: 1;
       transform: translateY(0);
     }
   }
+
+  .animate-zoom-slow {
+    animation: zoom-slow 20s ease-in-out infinite alternate;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 1s ease forwards;
+  }
+
+  .animate-fade-in-up {
+    animation: fade-in-up 1s ease forwards;
+  }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.6s ease-out forwards;
-}
-
+/* === STYLES DE BASE === */
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -64,6 +92,7 @@
   }
 }
 
+/* === COMPOSANTS === */
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center px-6 py-3 font-montserrat font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
@@ -96,5 +125,20 @@
 
   .container-custom {
     @apply container mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* === RESPONSIVE (mobile) === */
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  .btn {
+    @apply px-4 py-2 text-sm;
   }
 }
