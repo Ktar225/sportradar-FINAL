@@ -1,3 +1,8 @@
+process.on("uncaughtException", (err) => {
+  console.error("💥 Erreur non interceptée :", err);
+  console.error(err.stack);
+});
+
 import dotenv from "dotenv";
 import express from "express";
 import mongoose from "mongoose";
@@ -25,6 +30,31 @@ import businessDashboardRoutes from "./routes/businessDashboardRoutes.js";
 dotenv.config();
 
 const app = express();
+
+// --- PATCH Render : empêche les URL complètes dans app.use() ---
+const normalizeMount = (raw) => {
+  if (typeof raw !== "string") return raw;
+  try {
+    const url = new URL(raw, "http://example.com");
+    return url.pathname || "/";
+  } catch {
+    return raw;
+  }
+};
+
+const _origUse = app.use.bind(app);
+app.use = (...args) => {
+  if (typeof args[0] === "string" && /^https?:\/\//i.test(args[0])) {
+    const old = args[0];
+    args[0] = normalizeMount(args[0]);
+    console.warn(`[Render Debug] Normalized mount "${old}" → "${args[0]}"`);
+  }
+  return _origUse(...args);
+};
+
+// ====================================
+// ⚙️ Variables d’environnement
+// ====================================
 const PORT = process.env.PORT || 5000;
 
 // Obtenir __dirname (utile pour servir le frontend en prod)
@@ -62,7 +92,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/activities", activityRoutes);
 app.use("/api/challenges", challengeRoutes);
-app.use("/api/weather", weatherRoutes); // ✅ route météo corrigée
+app.use("/api/weather", weatherRoutes);
 app.use("/api/badges", badgeRoutes);
 app.use("/api/business", businessEmployeesRoutes);
 app.use("/api/businessDashboard", businessDashboardRoutes);
