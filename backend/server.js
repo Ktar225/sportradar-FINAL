@@ -11,7 +11,8 @@ import morgan from "morgan";
 import path from "path";
 import { fileURLToPath } from "url";
 
-import connectDB from "./Config/db.js";
+// ⚙️ Corrigé : dossier config en minuscule
+import connectDB from "./config/db.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
 
 // 🔹 Import des routes
