@@ -11,8 +11,8 @@ import morgan from "morgan";
 import path from "path";
 import { fileURLToPath } from "url";
 
-// ⚙️ Corrigé : dossier config en minuscule
-import connectDB from "./config/db.js";
+// ⚙️ Dossier Config avec un C majuscule
+import connectDB from "./Config/db.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
 
 // 🔹 Import des routes
@@ -104,7 +104,8 @@ app.use("/api/businessDashboard", businessDashboardRoutes);
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(path.join(__dirname, "../frontend/dist")));
 
-  app.get("*", (req, res) => {
+  // ⚙️ Correction Express 5 : utiliser /* au lieu de *
+  app.get("/*", (req, res) => {
     res.sendFile(path.resolve(__dirname, "../frontend", "dist", "index.html"));
   });
 }
