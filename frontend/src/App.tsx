@@ -25,6 +25,7 @@ const UserBadges = lazy(() => import('./pages/user/UserBadges')); // ✅ AJOUTÉ
 const BusinessDashboard = lazy(() => import('./pages/business/BusinessDashboard'));
 const BusinessEmployees = lazy(() => import('./pages/business/BusinessEmployees'));
 const BusinessChallenges = lazy(() => import('./pages/business/BusinessChallenges'));
+const BusinessReports = lazy(() => import('./pages/business/BusinessReports')); // ✅ NOUVELLE PAGE
 
 function App() {
   return (
@@ -45,7 +46,7 @@ function App() {
             <Route index element={<UserDashboard />} />
             <Route path="profile" element={<UserProfile />} />
             <Route path="planning" element={<UserPlanning />} />
-            <Route path="badges" element={<UserBadges />} /> {/* ✅ Nouvelle route */}
+            <Route path="badges" element={<UserBadges />} />
           </Route>
 
           {/* 🏢 Tableau de bord entreprise */}
@@ -53,10 +54,11 @@ function App() {
             <Route index element={<BusinessDashboard />} />
             <Route path="employees" element={<BusinessEmployees />} />
             <Route path="challenges" element={<BusinessChallenges />} />
+            <Route path="reports" element={<BusinessReports />} /> {/* ✅ AJOUT DE LA ROUTE RAPPORTS */}
           </Route>
 
-          {/* 🚧 Fallback route pour rediriger les chemins inconnus */}
-          <Route path="*" element={<Navigate to="/" replace />} /> {/* ✅ Corrigé */}
+          {/* 🚧 Redirection des routes inconnues */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
     </AuthProvider>

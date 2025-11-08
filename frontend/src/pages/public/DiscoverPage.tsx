@@ -1,66 +1,77 @@
-import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import L from 'leaflet';
+import { useEffect, useState } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
 
-// Icône par défaut Leaflet fix
-import 'leaflet/dist/leaflet.css';
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-
-// Fix for default icon
-const defaultIcon = L.icon({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
+// 🔹 Icône personnalisée pour le marqueur
+const markerIcon = new L.Icon({
+  iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
   iconSize: [25, 41],
   iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
 });
 
-L.Marker.prototype.options.icon = defaultIcon;
-
-const mockActivities = [
-  { id: 1, name: 'Yoga en plein air', lat: 48.857, lng: 2.352, description: 'Relaxation et souplesse dans un parc.' },
-  { id: 2, name: 'Course à pied', lat: 48.856, lng: 2.35, description: 'Running en groupe chaque matin.' },
-  { id: 3, name: 'Boxe loisir', lat: 48.854, lng: 2.348, description: 'Boxe douce pour se défouler.' },
-];
+function SetViewOnLocation({ position }: { position: [number, number] | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (position) {
+      map.setView(position, 13);
+    }
+  }, [position, map]);
+  return null;
+}
 
 export default function DiscoverPage() {
-  const [position, setPosition] = useState<[number, number]>([48.8566, 2.3522]);
+  const [position, setPosition] = useState<[number, number] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!navigator.geolocation) {
+      setError("La géolocalisation n'est pas supportée par votre navigateur.");
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setPosition([pos.coords.latitude, pos.coords.longitude]);
+        const { latitude, longitude } = pos.coords;
+        setPosition([latitude, longitude]);
       },
-      () => {
-        console.warn("Géolocalisation refusée. Position par défaut utilisée.");
+      (err) => {
+        console.error("Erreur de géolocalisation :", err);
+        setError("Impossible d'obtenir votre position.");
       }
     );
   }, []);
 
   return (
-    <div className="min-h-screen bg-neutral-50 py-8 px-4">
-      <h1 className="text-3xl font-bold text-center mb-6">Découvrir les activités autour de vous</h1>
+    <div className="p-6 text-center">
+      <h1 className="text-2xl font-bold mb-4">
+        Découvrir les activités autour de vous
+      </h1>
 
-      <MapContainer center={position} zoom={14} scrollWheelZoom className="h-[70vh] rounded-xl shadow-lg">
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
-        />
+      {error && (
+        <p className="text-red-500 mb-3">{error}</p>
+      )}
 
-        {/* Marqueurs mockés */}
-        {mockActivities.map((act) => (
-          <Marker key={act.id} position={[act.lat, act.lng]}>
-            <Popup>
-              <strong>{act.name}</strong><br />
-              {act.description}
-            </Popup>
-          </Marker>
-        ))}
-      </MapContainer>
+      <div className="w-full h-[80vh] rounded-xl overflow-hidden shadow-lg">
+        <MapContainer
+          center={position || [48.8566, 2.3522]} // par défaut : Paris
+          zoom={13}
+          style={{ height: "100%", width: "100%" }}
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+
+          {position && (
+            <Marker position={position} icon={markerIcon}>
+              <Popup>Vous êtes ici 📍</Popup>
+            </Marker>
+          )}
+
+          <SetViewOnLocation position={position} />
+        </MapContainer>
+      </div>
     </div>
   );
 }

@@ -5,77 +5,129 @@ import Challenge from "../models/Challenge.js";
 
 const router = express.Router();
 
-// @route   GET api/challenges
-// @desc    Get all challenges for a business
-// @access  Private (Business users only)
-router.get('/', protect, async (req, res) => {
-    try {
-        if (!req.user || !req.user.isBusinessUser) {
-            return res.status(403).json({ msg: 'Accès non autorisé' });
-        }
-        const challenges = await Challenge.find({ business: req.user.id });
-        res.json(challenges);
-    } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Erreur serveur');
+/* =========================================================
+   📋 1. LISTER TOUS LES DÉFIS D’UNE ENTREPRISE
+   ========================================================= */
+router.get("/", protect, async (req, res) => {
+  try {
+    if (!req.user?.isBusinessUser) {
+      return res.status(403).json({ msg: "Accès non autorisé" });
     }
+
+    const challenges = await Challenge.find({ business: req.user.id }).sort({
+      createdAt: -1,
+    });
+    res.json(challenges);
+  } catch (err) {
+    console.error("❌ Erreur récupération défis :", err.message);
+    res.status(500).send("Erreur serveur");
+  }
 });
 
-// @route   POST api/challenges
-// @desc    Create a new challenge
-// @access  Private (Business users only)
+/* =========================================================
+   ➕ 2. CRÉER UN NOUVEAU DÉFI
+   ========================================================= */
 router.post(
-    '/',
+  "/",
+  [
+    protect,
     [
-        protect,
-        [
-            check('name', 'Le nom est requis').not().isEmpty(),
-            check('goal', "L'objectif est requis et doit être un nombre").isNumeric(),
-            check('unit', "L'unité est requise").not().isEmpty(),
-            check('startDate', 'La date de début est requise').not().isEmpty(),
-            check('endDate', 'La date de fin est requise').not().isEmpty(),
-        ],
+      check("name", "Le nom est requis").not().isEmpty(),
+      check("goal", "L'objectif doit être un nombre").isNumeric(),
+      check("unit", "L'unité est requise").not().isEmpty(),
+      check("startDate", "Date de début requise").not().isEmpty(),
+      check("endDate", "Date de fin requise").not().isEmpty(),
     ],
-    async (req, res) => {
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            return res.status(400).json({ errors: errors.array() });
-        }
-        if (!req.user || !req.user.isBusinessUser) {
-            return res.status(403).json({ msg: 'Accès non autorisé' });
-        }
-        const { name, description, goal, unit, startDate, endDate } = req.body;
-        try {
-            const newChallenge = new Challenge({
-                business: req.user.id,
-                name,
-                description,
-                goal,
-                unit,
-                startDate,
-                endDate,
-            });
-            const challenge = await newChallenge.save();
-            res.json(challenge);
-        } catch (err) {
-            console.error(err.message);
-            res.status(500).send('Erreur serveur');
-        }
+  ],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
     }
+
+    if (!req.user?.isBusinessUser) {
+      return res.status(403).json({ msg: "Accès non autorisé" });
+    }
+
+    try {
+      const { name, description, goal, unit, startDate, endDate } = req.body;
+
+      const newChallenge = await Challenge.create({
+        business: req.user.id,
+        name,
+        description,
+        goal,
+        unit,
+        startDate,
+        endDate,
+      });
+
+      res.status(201).json({ msg: "Défi créé", challenge: newChallenge });
+    } catch (err) {
+      console.error("❌ Erreur création défi :", err.message);
+      res.status(500).send("Erreur serveur");
+    }
+  }
 );
 
-// @route   PUT api/challenges/:id
-// @desc    Update a challenge
-// @access  Private (Business users only)
-router.put('/:id', protect, async (req, res) => {
-    // Implémentation similaire à POST avec vérification du propriétaire
+/* =========================================================
+   ✏️ 3. MODIFIER UN DÉFI EXISTANT
+   ========================================================= */
+router.put("/:id", protect, async (req, res) => {
+  try {
+    if (!req.user?.isBusinessUser) {
+      return res.status(403).json({ msg: "Accès non autorisé" });
+    }
+
+    const challenge = await Challenge.findById(req.params.id);
+    if (!challenge) {
+      return res.status(404).json({ msg: "Défi introuvable" });
+    }
+
+    if (String(challenge.business) !== String(req.user.id)) {
+      return res
+        .status(403)
+        .json({ msg: "Ce défi n'appartient pas à votre entreprise." });
+    }
+
+    const updates = req.body;
+    const updated = await Challenge.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+    });
+
+    res.json({ msg: "Défi mis à jour", challenge: updated });
+  } catch (err) {
+    console.error("❌ Erreur modification défi :", err.message);
+    res.status(500).send("Erreur serveur");
+  }
 });
 
-// @route   DELETE api/challenges/:id
-// @desc    Delete a challenge
-// @access  Private (Business users only)
-router.delete('/:id', protect, async (req, res) => {
-    // Implémentation similaire à PUT avec suppression
+/* =========================================================
+   ❌ 4. SUPPRIMER UN DÉFI
+   ========================================================= */
+router.delete("/:id", protect, async (req, res) => {
+  try {
+    if (!req.user?.isBusinessUser) {
+      return res.status(403).json({ msg: "Accès non autorisé" });
+    }
+
+    const challenge = await Challenge.findById(req.params.id);
+    if (!challenge) {
+      return res.status(404).json({ msg: "Défi introuvable" });
+    }
+
+    if (String(challenge.business) !== String(req.user.id)) {
+      return res
+        .status(403)
+        .json({ msg: "Ce défi n'appartient pas à votre entreprise." });
+    }
+
+    await challenge.deleteOne();
+    res.json({ msg: "Défi supprimé" });
+  } catch (err) {
+    console.error("❌ Erreur suppression défi :", err.message);
+    res.status(500).send("Erreur serveur");
+  }
 });
 
 export default router;

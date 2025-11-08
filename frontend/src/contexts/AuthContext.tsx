@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const response = await api.get('/auth/me');
         setUser(response.data);
       } catch (err) {
-        console.error("Erreur vérification authentification:", err);
+        console.error('❌ Erreur vérification authentification:', err);
         localStorage.removeItem('token');
       } finally {
         setIsLoading(false);
@@ -58,29 +58,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ✅ Connexion (utilisateur ou entreprise)
   const login = async (email: string, password: string, isBusiness = false) => {
     try {
-      const route = isBusiness ? '/business/auth/login' : '/auth/login';
-      const response = await api.post(route, { email, password });
+      const route = '/auth/login';
+      const response = await api.post(
+        route,
+        { email, password, isBusinessLogin: isBusiness },
+        { headers: { 'Content-Type': 'application/json' } } // 👈 Forçage explicite du header
+      );
 
+      // ✅ Stocker le token
       localStorage.setItem('token', response.data.token);
       api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
       setUser(response.data.user);
-    } catch (err) {
-      console.error("Erreur de connexion:", err);
-      throw new Error('Identifiants invalides');
+
+      console.log('✅ Connexion réussie :', response.data.user.email);
+    } catch (err: any) {
+      console.error('❌ Erreur de connexion:', err.response?.data || err.message);
+      throw new Error(
+        err.response?.data?.msg || 'Erreur de connexion. Veuillez réessayer.'
+      );
     }
   };
 
   // ✅ Inscription (utilisateur ou entreprise)
   const register = async (data: RegisterData, isBusiness = false) => {
     try {
-      const route = isBusiness ? '/business/auth/register' : '/auth/register';
-      const response = await api.post(route, data);
+      const route = '/auth/register';
+      const response = await api.post(
+        route,
+        { ...data, isBusinessUser: isBusiness },
+        { headers: { 'Content-Type': 'application/json' } }
+      );
 
       localStorage.setItem('token', response.data.token);
       api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
       setUser(response.data.user);
     } catch (err) {
-      console.error("Erreur d'inscription:", err);
+      console.error("❌ Erreur d'inscription:", err);
       throw new Error("Erreur lors de l'inscription");
     }
   };
@@ -101,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         login,
         logout,
-        register
+        register,
       }}
     >
       {children}

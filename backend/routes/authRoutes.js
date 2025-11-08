@@ -10,26 +10,26 @@ router.post("/register", async (req, res) => {
   const { firstName, lastName, email, password, isBusinessUser } = req.body;
 
   try {
-    let existingUser = await User.findOne({ email });
+    console.log("📩 [REGISTER] Données reçues :", req.body);
+
+    // Vérifier si l'utilisateur existe déjà
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ msg: "Un compte avec cet email existe déjà." });
     }
 
-    // ✅ Hachage du mot de passe
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
+    // ✅ Laisse le modèle User.js hacher le mot de passe automatiquement
     const newUser = new User({
       firstName,
       lastName,
       email,
-      password: hashedPassword,
-      isBusinessUser,
+      password,
+      isBusinessUser: !!isBusinessUser, // assure qu'on a bien un booléen
     });
 
     await newUser.save();
 
-    // ✅ Création du token
+    // ✅ Création du token JWT
     const payload = {
       user: {
         id: newUser.id,
@@ -39,6 +39,8 @@ router.post("/register", async (req, res) => {
 
     jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "5d" }, (err, token) => {
       if (err) throw err;
+
+      console.log(`✅ [REGISTER] Compte créé : ${newUser.email} (${newUser.isBusinessUser ? "Entreprise" : "Utilisateur"})`);
 
       res.json({
         token,
@@ -52,24 +54,31 @@ router.post("/register", async (req, res) => {
       });
     });
   } catch (err) {
-    console.error("Erreur inscription :", err.message);
+    console.error("❌ Erreur inscription :", err.message);
     res.status(500).send("Erreur serveur");
   }
 });
 
 /* -------------------- 🔹 CONNEXION -------------------- */
 router.post("/login", async (req, res) => {
-  const { email, password, isBusinessLogin } = req.body; // 🔹 on récupère le type de connexion
+  const { email, password, isBusinessLogin } = req.body;
 
   try {
+    console.log("📩 [LOGIN] Données reçues :", req.body);
+
+    // Vérifier si l'utilisateur existe
     const user = await User.findOne({ email });
-    if (!user) return res.status(400).json({ msg: "Identifiants invalides." });
+    if (!user) {
+      return res.status(400).json({ msg: "Identifiants invalides (email non trouvé)." });
+    }
 
-    // ✅ Vérifier la correspondance du mot de passe
+    // Vérifier le mot de passe
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(400).json({ msg: "Identifiants invalides." });
+    if (!isMatch) {
+      return res.status(400).json({ msg: "Identifiants invalides (mot de passe incorrect)." });
+    }
 
-    // ✅ Vérifier le type de compte
+    // Vérifier le type de compte
     if (isBusinessLogin && !user.isBusinessUser) {
       return res.status(403).json({ msg: "Ce compte est réservé à un espace utilisateur." });
     }
@@ -89,6 +98,8 @@ router.post("/login", async (req, res) => {
     jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "5d" }, (err, token) => {
       if (err) throw err;
 
+      console.log(`✅ [LOGIN] Connexion réussie : ${email} (${user.isBusinessUser ? "Entreprise" : "Utilisateur"})`);
+
       res.json({
         token,
         user: {
@@ -101,8 +112,25 @@ router.post("/login", async (req, res) => {
       });
     });
   } catch (err) {
-    console.error("Erreur connexion :", err.message);
+    console.error("❌ Erreur connexion :", err.message);
     res.status(500).send("Erreur serveur");
+  }
+});
+
+/* -------------------- 🔹 ROUTE DE VÉRIFICATION (auth/me) -------------------- */
+router.get("/me", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) return res.status(401).json({ msg: "Aucun token fourni." });
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.user.id).select("-password");
+    if (!user) return res.status(404).json({ msg: "Utilisateur non trouvé." });
+
+    res.json(user);
+  } catch (err) {
+    console.error("❌ Erreur /auth/me :", err.message);
+    res.status(500).json({ msg: "Erreur serveur" });
   }
 });
 
