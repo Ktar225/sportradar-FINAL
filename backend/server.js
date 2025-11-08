@@ -62,7 +62,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/activities", activityRoutes);
 app.use("/api/challenges", challengeRoutes);
-app.use("/api/weather", weatherRoutes); // ✅ route corrigée
+app.use("/api/weather", weatherRoutes); // ✅ route météo corrigée
 app.use("/api/badges", badgeRoutes);
 app.use("/api/business", businessEmployeesRoutes);
 app.use("/api/businessDashboard", businessDashboardRoutes);
