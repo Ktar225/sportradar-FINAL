@@ -17,7 +17,7 @@ import challengeRoutes from "./routes/challengesRoutes.js";
 import weatherRoutes from "./routes/weatherRoutes.js";
 import badgeRoutes from "./routes/badgesRoutes.js";
 import businessEmployeesRoutes from "./routes/businessEmployeesRoutes.js";
-import businessDashboardRoutes from "./routes/businessDashboardRoutes.js"; // ✅ AJOUT ICI
+import businessDashboardRoutes from "./routes/businessDashboardRoutes.js";
 
 // ====================================
 // 🧩 Configuration de base
@@ -34,10 +34,12 @@ const __dirname = path.dirname(__filename);
 // ====================================
 // 🧠 Middleware
 // ====================================
-app.use(cors({
-  origin: process.env.CORS_ORIGIN || "http://localhost:5173",
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -60,10 +62,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/activities", activityRoutes);
 app.use("/api/challenges", challengeRoutes);
-app.use("/api", weatherRoutes);
+app.use("/api/weather", weatherRoutes); // ✅ route corrigée
 app.use("/api/badges", badgeRoutes);
 app.use("/api/business", businessEmployeesRoutes);
-app.use("/api/businessDashboard", businessDashboardRoutes); // ✅ NOUVELLE ROUTE
+app.use("/api/businessDashboard", businessDashboardRoutes);
 
 // ====================================
 // ⚙️ Gestion du build React en production
