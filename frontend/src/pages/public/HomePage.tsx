@@ -15,17 +15,13 @@ export default function HomePage() {
 
       {/* Hero Section */}
       <section className="relative h-[80vh] md:h-[90vh] overflow-hidden">
-        {/* ✅ Vidéo de fond (corrigée pour Vercel) */}
-        <video
-          className="absolute top-0 left-0 w-full h-full object-cover z-0"
-          autoPlay
-          muted
-          loop
-          playsInline
-        >
-          <source src="/videos/hero-video.mp4" type="video/mp4" />
-          Votre navigateur ne prend pas en charge les vidéos HTML5.
-        </video>
+        {/* ✅ Image de fond */}
+        <div
+          className="absolute top-0 left-0 w-full h-full bg-cover bg-center z-0"
+          style={{
+            backgroundImage: "url('/images/hero-image.png')",
+          }}
+        ></div>
 
         {/* Overlay sombre */}
         <div className="absolute top-0 left-0 w-full h-full bg-black/50 z-10" />
@@ -160,88 +156,6 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container-custom">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold mb-4">Ce que nos utilisateurs disent</h2>
-            <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-              Découvrez les expériences de personnes de tous âges qui ont transformé leur routine sportive grâce à SportRadar.
-            </p>
-          </div>
-
-          <Swiper
-            modules={[Autoplay]}
-            autoplay={{ delay: 3500, disableOnInteraction: false }}
-            loop={true}
-            spaceBetween={32}
-            slidesPerView={1}
-            breakpoints={{
-              640: { slidesPerView: 1.5 },
-              768: { slidesPerView: 2 },
-              1024: { slidesPerView: 3 }
-            }}
-          >
-            {/* Témoignages */}
-            <SwiperSlide>
-              <div className="bg-neutral-50 p-6 rounded-xl h-full">
-                <div className="flex items-center mb-4">
-                  <img
-                    src="https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=200"
-                    alt="Thomas"
-                    className="w-12 h-12 rounded-full object-cover mr-4"
-                  />
-                  <div>
-                    <h5 className="font-semibold">Thomas, 21 ans</h5>
-                    <p className="text-sm text-neutral-500">Étudiant en informatique</p>
-                  </div>
-                </div>
-                <p className="text-neutral-700">
-                  "Entre les cours et les projets, je n'avais plus le temps de faire du sport. SportRadar m'a permis de trouver des séances courtes et intenses près de ma fac. Top !"
-                </p>
-              </div>
-            </SwiperSlide>
-
-            <SwiperSlide>
-              <div className="bg-neutral-50 p-6 rounded-xl h-full">
-                <div className="flex items-start mb-4">
-                  <img
-                    src="https://images.pexels.com/photos/45842/claudia-lady-nun-senior-45842.jpeg?auto=compress&cs=tinysrgb&w=200"
-                    alt="Jacqueline"
-                    className="w-12 h-12 rounded-full object-cover mr-4"
-                  />
-                  <div>
-                    <h5 className="font-semibold">Jacqueline, 68 ans</h5>
-                    <p className="text-sm text-neutral-500">Retraitée</p>
-                  </div>
-                </div>
-                <p className="text-neutral-700">
-                  "À mon âge, on me disait de ne pas forcer. Grâce aux activités adaptées suggérées par SportRadar, je retrouve une mobilité que je pensais perdue !"
-                </p>
-              </div>
-            </SwiperSlide>
-          </Swiper>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-16 md:py-24 bg-gradient-to-r from-primary-700 to-primary-900 text-white">
-        <div className="container-custom text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Prêt à transformer votre expérience sportive ?
-          </h2>
-          <p className="text-lg md:text-xl mb-8 text-white/90 max-w-2xl mx-auto">
-            Rejoignez des milliers d'utilisateurs qui ont déjà amélioré leur bien-être grâce à des activités sportives locales et personnalisées.
-          </p>
-          <Link
-            to="/register"
-            className="btn bg-white text-primary-700 hover:bg-neutral-100 text-lg px-8 py-4"
-          >
-            Je m'inscris gratuitement
-          </Link>
         </div>
       </section>
     </>
