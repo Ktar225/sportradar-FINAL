@@ -1,46 +1,55 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_KEY = process.env.ACCUWEATHER_API_KEY;
-const BASE_URL = 'http://dataservice.accuweather.com';
-
-/**
- * Récupère la location key AccuWeather à partir de la latitude/longitude
- */
-export async function getLocationKey(lat, lon) {
-    const url = `${BASE_URL}/locations/v1/cities/geoposition/search`;
-    const response = await axios.get(url, {
-        params: {
-            apikey: API_KEY,
-            q: `${lat},${lon}`
-        }
-    });
-    return response.data.Key;
-}
+const apiKey = process.env.ACCUWEATHER_API_KEY;
+const baseUrl = "https://dataservice.accuweather.com";
 
 /**
- * Récupère la météo actuelle pour une location key
+ * 🔹 Recherche un lieu via nom (ex: Paris)
  */
-export async function getCurrentWeather(locationKey) {
-    const url = `${BASE_URL}/currentconditions/v1/${locationKey}`;
-    const response = await axios.get(url, {
-        params: {
-            apikey: API_KEY,
-            details: true
-        }
-    });
-    return response.data[0];
-}
-
-/**
- * Récupère les prévisions journalières (par défaut 5 jours)
- */
-export async function getForecast(locationKey, days = 5) {
-    const url = `${BASE_URL}/forecasts/v1/daily/${days}day/${locationKey}`;
-    const response = await axios.get(url, {
-        params: {
-            apikey: API_KEY,
-            metric: true
-        }
+export const searchLocation = async (query) => {
+  try {
+    const response = await axios.get(`${baseUrl}/locations/v1/cities/search`, {
+      params: { apikey: apiKey, q: query, language: "fr" },
     });
     return response.data;
-} 
+  } catch (error) {
+    console.error("❌ Erreur AccuWeather (searchLocation):", error.message);
+    throw new Error("Impossible de trouver la localisation demandée");
+  }
+};
+
+/**
+ * 🔹 Récupère la météo actuelle d’un lieu via son locationKey
+ */
+export const getCurrentConditions = async (locationKey) => {
+  try {
+    const response = await axios.get(
+      `${baseUrl}/currentconditions/v1/${locationKey}`,
+      {
+        params: { apikey: apiKey, language: "fr", details: true },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("❌ Erreur AccuWeather (getCurrentConditions):", error.message);
+    throw new Error("Impossible de récupérer les conditions actuelles");
+  }
+};
+
+/**
+ * 🔹 Récupère les prévisions sur 5 jours
+ */
+export const getFiveDayForecast = async (locationKey) => {
+  try {
+    const response = await axios.get(
+      `${baseUrl}/forecasts/v1/daily/5day/${locationKey}`,
+      {
+        params: { apikey: apiKey, language: "fr", metric: true },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("❌ Erreur AccuWeather (getFiveDayForecast):", error.message);
+    throw new Error("Impossible de récupérer les prévisions");
+  }
+};

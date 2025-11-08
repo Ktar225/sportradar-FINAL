@@ -1,33 +1,51 @@
-import axios from 'axios';
+import axios from "axios";
 
-const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+const apiKey = process.env.OPENWEATHER_API_KEY;
 
-export async function getCurrentWeather(lat, lon) {
-    const API_KEY = process.env.OPENWEATHER_API_KEY; // <-- Lis la clé ici
-    const url = `${BASE_URL}/weather`;
-    const response = await axios.get(url, {
+/**
+ * 🔹 Récupère la météo actuelle pour une latitude/longitude
+ */
+export const getCurrentWeather = async (lat, lon) => {
+  try {
+    const response = await axios.get(
+      `https://api.openweathermap.org/data/2.5/weather`,
+      {
         params: {
-            lat,
-            lon,
-            appid: API_KEY,
-            units: 'metric',
-            lang: 'fr'
-        }
-    });
+          lat,
+          lon,
+          appid: apiKey,
+          units: "metric",
+          lang: "fr",
+        },
+      }
+    );
     return response.data;
-}
+  } catch (error) {
+    console.error("❌ Erreur API météo (getCurrentWeather):", error.message);
+    throw new Error("Impossible de récupérer la météo actuelle");
+  }
+};
 
-export async function getForecast(lat, lon) {
-    const API_KEY = process.env.OPENWEATHER_API_KEY; // <-- Lis la clé ici aussi
-    const url = `${BASE_URL}/forecast`;
-    const response = await axios.get(url, {
+/**
+ * 🔹 Récupère la prévision météo à 5 jours
+ */
+export const getForecast = async (lat, lon) => {
+  try {
+    const response = await axios.get(
+      `https://api.openweathermap.org/data/2.5/forecast`,
+      {
         params: {
-            lat,
-            lon,
-            appid: API_KEY,
-            units: 'metric',
-            lang: 'fr'
-        }
-    });
+          lat,
+          lon,
+          appid: apiKey,
+          units: "metric",
+          lang: "fr",
+        },
+      }
+    );
     return response.data;
-} 
+  } catch (error) {
+    console.error("❌ Erreur API météo (getForecast):", error.message);
+    throw new Error("Impossible de récupérer la prévision météo");
+  }
+};
