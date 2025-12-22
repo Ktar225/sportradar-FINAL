@@ -43,9 +43,14 @@ export default function Header() {
             <Link to="/business-info" className="text-neutral-700 hover:text-primary-500 transition-colors font-medium">
               Entreprise
             </Link>
-            
+
+            {/* ✅ AJOUT : Coachs / Associations */}
+            <Link to="/devenir-coach" className="text-neutral-700 hover:text-primary-500 transition-colors font-medium">
+              Coachs / Associations
+            </Link>
+
             {isAuthenticated ? (
-              <button 
+              <button
                 onClick={navigateToDashboard}
                 className="btn-primary"
               >
@@ -64,7 +69,7 @@ export default function Header() {
           </nav>
 
           {/* Mobile menu button */}
-          <button 
+          <button
             className="md:hidden text-neutral-700"
             onClick={toggleMobileMenu}
             aria-label="Toggle menu"
@@ -76,30 +81,39 @@ export default function Header() {
         {/* Mobile navigation */}
         {mobileMenuOpen && (
           <nav className="md:hidden py-4 flex flex-col space-y-4">
-            <Link 
-              to="/" 
+            <Link
+              to="/"
               className="text-neutral-700 hover:text-primary-500 transition-colors font-medium py-2"
               onClick={toggleMobileMenu}
             >
               Accueil
             </Link>
-            <Link 
-              to="/discover" 
+            <Link
+              to="/discover"
               className="text-neutral-700 hover:text-primary-500 transition-colors font-medium py-2"
               onClick={toggleMobileMenu}
             >
               Découvrir
             </Link>
-            <Link 
-              to="/business-info" 
+            <Link
+              to="/business-info"
               className="text-neutral-700 hover:text-primary-500 transition-colors font-medium py-2"
               onClick={toggleMobileMenu}
             >
               Entreprise
             </Link>
-            
+
+            {/* ✅ AJOUT : Coachs / Associations */}
+            <Link
+              to="/devenir-coach"
+              className="text-neutral-700 hover:text-primary-500 transition-colors font-medium py-2"
+              onClick={toggleMobileMenu}
+            >
+              Coachs / Associations
+            </Link>
+
             {isAuthenticated ? (
-              <button 
+              <button
                 onClick={() => {
                   navigateToDashboard();
                   toggleMobileMenu();
@@ -110,15 +124,15 @@ export default function Header() {
               </button>
             ) : (
               <div className="flex flex-col space-y-3">
-                <Link 
-                  to="/login" 
+                <Link
+                  to="/login"
                   className="text-primary-500 hover:text-primary-600 transition-colors font-medium py-2"
                   onClick={toggleMobileMenu}
                 >
                   Connexion
                 </Link>
-                <Link 
-                  to="/register" 
+                <Link
+                  to="/register"
                   className="btn-primary w-full text-center"
                   onClick={toggleMobileMenu}
                 >
