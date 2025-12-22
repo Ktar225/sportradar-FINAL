@@ -29,10 +29,16 @@ export default function HomePage() {
               Découvrez des activités sportives près de chez vous, adaptées à vos préférences et aux conditions extérieures.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link to="/register" className="btn bg-white text-primary-700 hover:bg-neutral-100">
+              <Link
+                to="/register"
+                className="btn bg-primary-700 text-white hover:bg-primary-600"
+              >
                 Commencer maintenant
               </Link>
-              <Link to="/discover" className="btn bg-transparent border-2 border-white text-white hover:bg-white/10">
+              <Link
+                to="/discover"
+                className="btn bg-transparent border-2 border-white text-white hover:bg-white/10"
+              >
                 En savoir plus
               </Link>
             </div>
@@ -55,7 +61,7 @@ export default function HomePage() {
               <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-4">
                 <MapPin className="h-8 w-8 text-primary-600" />
               </div>
-              <h4 className="text-xl font-semibold mb-2">Activités locales</h4>
+              <h3 className="text-xl font-semibold mb-2">Activités locales</h3>
               <p className="text-neutral-600">Trouvez des activités sportives à proximité de chez vous, adaptées à vos goûts.</p>
             </div>
 
@@ -63,7 +69,7 @@ export default function HomePage() {
               <div className="w-16 h-16 bg-secondary-100 rounded-full flex items-center justify-center mb-4">
                 <Calendar className="h-8 w-8 text-secondary-600" />
               </div>
-              <h4 className="text-xl font-semibold mb-2">Planification intelligente</h4>
+              <h3 className="text-xl font-semibold mb-2">Planification intelligente</h3>
               <p className="text-neutral-600">Organisez vos activités selon la météo, la qualité de l'air et vos disponibilités.</p>
             </div>
 
@@ -71,7 +77,7 @@ export default function HomePage() {
               <div className="w-16 h-16 bg-accent-100 rounded-full flex items-center justify-center mb-4">
                 <Award className="h-8 w-8 text-accent-600" />
               </div>
-              <h4 className="text-xl font-semibold mb-2">Badge SportZen</h4>
+              <h3 className="text-xl font-semibold mb-2">Badge SportZen</h3>
               <p className="text-neutral-600">Débloquez des badges et suivez votre progression pour rester motivé.</p>
             </div>
 
@@ -79,7 +85,7 @@ export default function HomePage() {
               <div className="w-16 h-16 bg-highlight rounded-full flex items-center justify-center mb-4">
                 <Heart className="h-8 w-8 text-white" />
               </div>
-              <h4 className="text-xl font-semibold mb-2">Bien-être global</h4>
+              <h3 className="text-xl font-semibold mb-2">Bien-être global</h3>
               <p className="text-neutral-600">Améliorez votre santé physique et mentale grâce à des activités adaptées.</p>
             </div>
           </div>
@@ -103,7 +109,7 @@ export default function HomePage() {
                 <div className="w-16 h-16 bg-white rounded-full border-4 border-primary-500 flex items-center justify-center mb-4 z-10">
                   <User className="h-6 w-6 text-primary-600" />
                 </div>
-                <h5 className="text-lg font-semibold mb-2">Inscription</h5>
+                <h3 className="text-lg font-semibold mb-2">Inscription</h3>
                 <p className="text-neutral-600">Créez votre compte et renseignez vos préférences sportives.</p>
               </div>
 
@@ -111,7 +117,7 @@ export default function HomePage() {
                 <div className="w-16 h-16 bg-white rounded-full border-4 border-primary-500 flex items-center justify-center mb-4 z-10">
                   <MapIcon className="h-6 w-6 text-primary-600" />
                 </div>
-                <h5 className="text-lg font-semibold mb-2">Découverte</h5>
+                <h3 className="text-lg font-semibold mb-2">Découverte</h3>
                 <p className="text-neutral-600">Explorez les activités recommandées selon vos critères.</p>
               </div>
 
@@ -119,7 +125,7 @@ export default function HomePage() {
                 <div className="w-16 h-16 bg-white rounded-full border-4 border-primary-500 flex items-center justify-center mb-4 z-10">
                   <Calendar className="h-6 w-6 text-primary-600" />
                 </div>
-                <h5 className="text-lg font-semibold mb-2">Planification</h5>
+                <h3 className="text-lg font-semibold mb-2">Planification</h3>
                 <p className="text-neutral-600">Ajoutez des activités à votre calendrier personnel.</p>
               </div>
 
@@ -127,7 +133,7 @@ export default function HomePage() {
                 <div className="w-16 h-16 bg-white rounded-full border-4 border-primary-500 flex items-center justify-center mb-4 z-10">
                   <Award className="h-6 w-6 text-primary-600" />
                 </div>
-                <h5 className="text-lg font-semibold mb-2">Progression</h5>
+                <h3 className="text-lg font-semibold mb-2">Progression</h3>
                 <p className="text-neutral-600">Suivez vos performances et gagnez des badges.</p>
               </div>
             </div>
