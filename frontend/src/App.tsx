@@ -18,6 +18,9 @@ const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
 // ✅ AJOUT CGV
 const CGVPage = lazy(() => import('./pages/CGV'));
 
+// ✅ AJOUT COOKIES
+const CookiesPage = lazy(() => import('./pages/Cookies'));
+
 // User dashboard pages
 const UserDashboard = lazy(() => import('./pages/user/UserDashboard'));
 const UserProfile = lazy(() => import('./pages/user/UserProfile'));
@@ -45,6 +48,9 @@ function App() {
 
             {/* ✅ ROUTE CGV */}
             <Route path="/cgv" element={<CGVPage />} />
+
+            {/* ✅ ROUTE COOKIES */}
+            <Route path="/cookies" element={<CookiesPage />} />
           </Route>
 
           {/* 👤 Tableau de bord utilisateur */}
