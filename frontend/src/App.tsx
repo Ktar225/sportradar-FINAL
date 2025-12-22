@@ -24,17 +24,21 @@ const CookiesPage = lazy(() => import('./pages/Cookies'));
 // ✅ AJOUT DEVENIR COACH (page publique)
 const BecomeCoachPage = lazy(() => import('./pages/public/BecomeCoachPage'));
 
+// ✅ AJOUT CONFIDENTIALITÉ + MENTIONS LÉGALES
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicy'));
+const LegalNoticePage = lazy(() => import('./pages/LegalNotice'));
+
 // User dashboard pages
 const UserDashboard = lazy(() => import('./pages/user/UserDashboard'));
 const UserProfile = lazy(() => import('./pages/user/UserProfile'));
 const UserPlanning = lazy(() => import('./pages/user/UserPlanning'));
-const UserBadges = lazy(() => import('./pages/user/UserBadges')); // ✅ AJOUTÉ
+const UserBadges = lazy(() => import('./pages/user/UserBadges'));
 
 // Business dashboard pages
 const BusinessDashboard = lazy(() => import('./pages/business/BusinessDashboard'));
 const BusinessEmployees = lazy(() => import('./pages/business/BusinessEmployees'));
 const BusinessChallenges = lazy(() => import('./pages/business/BusinessChallenges'));
-const BusinessReports = lazy(() => import('./pages/business/BusinessReports')); // ✅ NOUVELLE PAGE
+const BusinessReports = lazy(() => import('./pages/business/BusinessReports'));
 
 function App() {
   return (
@@ -57,6 +61,10 @@ function App() {
 
             {/* ✅ ROUTE DEVENIR COACH */}
             <Route path="/devenir-coach" element={<BecomeCoachPage />} />
+
+            {/* ✅ ROUTES LÉGALES */}
+            <Route path="/confidentialite" element={<PrivacyPolicyPage />} />
+            <Route path="/mentions-legales" element={<LegalNoticePage />} />
           </Route>
 
           {/* 👤 Tableau de bord utilisateur */}
