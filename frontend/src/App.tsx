@@ -15,6 +15,9 @@ const BusinessInfoPage = lazy(() => import('./pages/public/BusinessInfoPage'));
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
 
+// ✅ AJOUT CGV
+const CGVPage = lazy(() => import('./pages/CGV'));
+
 // User dashboard pages
 const UserDashboard = lazy(() => import('./pages/user/UserDashboard'));
 const UserProfile = lazy(() => import('./pages/user/UserProfile'));
@@ -39,6 +42,9 @@ function App() {
             <Route path="/business-info" element={<BusinessInfoPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+
+            {/* ✅ ROUTE CGV */}
+            <Route path="/cgv" element={<CGVPage />} />
           </Route>
 
           {/* 👤 Tableau de bord utilisateur */}
