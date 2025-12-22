@@ -21,6 +21,9 @@ const CGVPage = lazy(() => import('./pages/CGV'));
 // ✅ AJOUT COOKIES
 const CookiesPage = lazy(() => import('./pages/Cookies'));
 
+// ✅ AJOUT DEVENIR COACH (page publique)
+const BecomeCoachPage = lazy(() => import('./pages/public/BecomeCoachPage'));
+
 // User dashboard pages
 const UserDashboard = lazy(() => import('./pages/user/UserDashboard'));
 const UserProfile = lazy(() => import('./pages/user/UserProfile'));
@@ -51,6 +54,9 @@ function App() {
 
             {/* ✅ ROUTE COOKIES */}
             <Route path="/cookies" element={<CookiesPage />} />
+
+            {/* ✅ ROUTE DEVENIR COACH */}
+            <Route path="/devenir-coach" element={<BecomeCoachPage />} />
           </Route>
 
           {/* 👤 Tableau de bord utilisateur */}
@@ -66,7 +72,7 @@ function App() {
             <Route index element={<BusinessDashboard />} />
             <Route path="employees" element={<BusinessEmployees />} />
             <Route path="challenges" element={<BusinessChallenges />} />
-            <Route path="reports" element={<BusinessReports />} /> {/* ✅ AJOUT DE LA ROUTE RAPPORTS */}
+            <Route path="reports" element={<BusinessReports />} />
           </Route>
 
           {/* 🚧 Redirection des routes inconnues */}
