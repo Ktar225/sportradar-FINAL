@@ -28,6 +28,9 @@ const BecomeCoachPage = lazy(() => import('./pages/public/BecomeCoachPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicy'));
 const LegalNoticePage = lazy(() => import('./pages/LegalNotice'));
 
+// ✅ AJOUT ADMIN (page front)
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+
 // User dashboard pages
 const UserDashboard = lazy(() => import('./pages/user/UserDashboard'));
 const UserProfile = lazy(() => import('./pages/user/UserProfile'));
@@ -65,6 +68,9 @@ function App() {
             {/* ✅ ROUTES LÉGALES */}
             <Route path="/confidentialite" element={<PrivacyPolicyPage />} />
             <Route path="/mentions-legales" element={<LegalNoticePage />} />
+
+            {/* ✅ ROUTE ADMIN */}
+            <Route path="/admin" element={<AdminDashboard />} />
           </Route>
 
           {/* 👤 Tableau de bord utilisateur */}
