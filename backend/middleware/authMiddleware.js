@@ -6,21 +6,23 @@ export const protect = async (req, res, next) => {
 
   if (req.headers.authorization?.startsWith('Bearer')) {
     try {
-      // Récupérer le token
       token = req.headers.authorization.split(' ')[1];
 
-      // Vérifier le token
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      // Récupérer l'utilisateur sans le password
+      // ✅ récupère role automatiquement
       req.user = await User.findById(decoded.user.id).select('-password');
-      return next(); // <- N'oublie pas le return
+
+      if (!req.user) {
+        return res.status(401).json({ message: 'Non autorisé, utilisateur introuvable' });
+      }
+
+      next();
     } catch (error) {
       console.error('Erreur de vérification du token:', error);
       return res.status(401).json({ message: 'Non autorisé, token invalide' });
     }
+  } else {
+    return res.status(401).json({ message: 'Non autorisé, pas de token' });
   }
-
-  // Token manquant
-  return res.status(401).json({ message: 'Non autorisé, pas de token' });
 };
