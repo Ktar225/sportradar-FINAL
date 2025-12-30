@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { Activity, Mail, Lock, Loader2, Building2, User } from 'lucide-react';
+import { Activity, Mail, Lock, Loader2, Building2 } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isBusinessLogin, setIsBusinessLogin] = useState(false); // 🔹 Nouveau
+  const [isBusinessLogin, setIsBusinessLogin] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -17,32 +17,64 @@ export default function LoginPage() {
   const from = location.state?.from?.pathname || '/dashboard';
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setError(null);
-  setIsLoading(true);
+    e.preventDefault();
+    setError(null);
+    setIsLoading(true);
 
-  try {
-    await login(email, password, isBusinessLogin);
+    try {
+      await login(email, password, isBusinessLogin);
 
-    // Redirection automatique selon le type
-    if (isBusinessLogin) {
-      navigate('/business', { replace: true });
-    } else {
-      navigate('/dashboard', { replace: true });
+      // ✅ Récupère le token (adapte si ton app stocke autre chose)
+      const token =
+        localStorage.getItem('token') ||
+        localStorage.getItem('authToken') ||
+        localStorage.getItem('accessToken');
+
+      // ✅ Si token dispo : on récupère le user pour lire role
+      if (token) {
+        const rawBase = import.meta.env.VITE_API_URL || '';
+        const baseUrl = rawBase.replace(/\/+$/, '').replace(/\/api$/i, ''); // évite /api/api
+        const meRes = await fetch(`${baseUrl}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (meRes.ok) {
+          const meUser = await meRes.json();
+
+          // ✅ ADMIN → /admin
+          if (meUser?.role === 'admin') {
+            navigate('/admin', { replace: true });
+            return;
+          }
+
+          // ✅ BUSINESS → /business
+          if (meUser?.isBusinessUser) {
+            navigate('/business', { replace: true });
+            return;
+          }
+
+          // ✅ USER → /dashboard (ou from)
+          navigate(from || '/dashboard', { replace: true });
+          return;
+        }
+      }
+
+      // ✅ Fallback (si /me échoue)
+      if (isBusinessLogin) {
+        navigate('/business', { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
+    } catch (err: any) {
+      const backendMessage =
+        err.response?.data?.msg ||
+        err.response?.data?.message ||
+        'Erreur de connexion. Veuillez réessayer.';
+      setError(backendMessage);
+    } finally {
+      setIsLoading(false);
     }
-  } catch (err: any) {
-    // 🔹 On affiche le vrai message venant du backend
-    const backendMessage =
-      err.response?.data?.msg ||
-      err.response?.data?.message ||
-      'Erreur de connexion. Veuillez réessayer.';
-
-    setError(backendMessage);
-  } finally {
-    setIsLoading(false);
-  }
-};
-
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-neutral-50">
@@ -51,12 +83,8 @@ export default function LoginPage() {
           <div className="flex justify-center">
             <Activity className="h-12 w-12 text-primary-500" />
           </div>
-          <h2 className="mt-4 text-3xl font-bold text-neutral-800">
-            Connexion
-          </h2>
-          <p className="mt-2 text-neutral-600">
-            Accédez à votre espace personnel
-          </p>
+          <h2 className="mt-4 text-3xl font-bold text-neutral-800">Connexion</h2>
+          <p className="mt-2 text-neutral-600">Accédez à votre espace personnel</p>
         </div>
 
         {error && (
@@ -111,7 +139,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* 🔹 Nouveau : choix du type de connexion */}
             <div className="flex items-center mt-2">
               <input
                 id="business-login"
