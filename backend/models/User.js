@@ -8,10 +8,17 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   isBusinessUser: { type: Boolean, default: false },
 
+  // ✅ Nouveau : rôle (user / business / admin)
+  role: {
+    type: String,
+    enum: ['user', 'business', 'admin'],
+    default: 'user',
+  },
+
   // 🔹 Nouveau : lien vers l’entreprise (si c’est un employé)
   company: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User', // référence le compte entreprise
+    ref: 'User',
     default: null,
   },
 
@@ -41,7 +48,13 @@ const userSchema = new mongoose.Schema({
 
 // ✅ Hash password before saving
 userSchema.pre('save', async function (next) {
+  // ✅ Auto-assign role for business accounts (sans casser l'existant)
+  if (this.isBusinessUser && this.role === 'user') {
+    this.role = 'business';
+  }
+
   if (!this.isModified('password')) return next();
+
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
   next();
