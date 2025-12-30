@@ -12,28 +12,26 @@ router.post("/register", async (req, res) => {
   try {
     console.log("📩 [REGISTER] Données reçues :", req.body);
 
-    // Vérifier si l'utilisateur existe déjà
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ msg: "Un compte avec cet email existe déjà." });
     }
 
-    // ✅ Laisse le modèle User.js hacher le mot de passe automatiquement
     const newUser = new User({
       firstName,
       lastName,
       email,
       password,
-      isBusinessUser: !!isBusinessUser, // assure qu'on a bien un booléen
+      isBusinessUser: !!isBusinessUser,
     });
 
     await newUser.save();
 
-    // ✅ Création du token JWT
     const payload = {
       user: {
         id: newUser.id,
         isBusinessUser: newUser.isBusinessUser,
+        role: newUser.role, // ✅ AJOUT
       },
     };
 
@@ -50,6 +48,7 @@ router.post("/register", async (req, res) => {
           lastName: newUser.lastName,
           email: newUser.email,
           isBusinessUser: newUser.isBusinessUser,
+          role: newUser.role, // ✅ AJOUT
         },
       });
     });
@@ -66,32 +65,34 @@ router.post("/login", async (req, res) => {
   try {
     console.log("📩 [LOGIN] Données reçues :", req.body);
 
-    // Vérifier si l'utilisateur existe
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(400).json({ msg: "Identifiants invalides (email non trouvé)." });
     }
 
-    // Vérifier le mot de passe
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(400).json({ msg: "Identifiants invalides (mot de passe incorrect)." });
     }
 
-    // Vérifier le type de compte
-    if (isBusinessLogin && !user.isBusinessUser) {
-      return res.status(403).json({ msg: "Ce compte est réservé à un espace utilisateur." });
+    // ✅ Admin peut se connecter sans être bloqué par les checks business/user
+    const isAdmin = user.role === "admin";
+
+    if (!isAdmin) {
+      if (isBusinessLogin && !user.isBusinessUser) {
+        return res.status(403).json({ msg: "Ce compte est réservé à un espace utilisateur." });
+      }
+
+      if (!isBusinessLogin && user.isBusinessUser) {
+        return res.status(403).json({ msg: "Ce compte est réservé à un espace entreprise." });
+      }
     }
 
-    if (!isBusinessLogin && user.isBusinessUser) {
-      return res.status(403).json({ msg: "Ce compte est réservé à un espace entreprise." });
-    }
-
-    // ✅ Création du token JWT
     const payload = {
       user: {
         id: user.id,
         isBusinessUser: user.isBusinessUser,
+        role: user.role, // ✅ AJOUT
       },
     };
 
@@ -108,6 +109,7 @@ router.post("/login", async (req, res) => {
           lastName: user.lastName,
           email: user.email,
           isBusinessUser: user.isBusinessUser,
+          role: user.role, // ✅ AJOUT
         },
       });
     });
