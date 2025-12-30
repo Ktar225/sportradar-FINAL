@@ -9,61 +9,88 @@ type AdminUser = {
   role?: "user" | "business" | "admin";
 };
 
+function normalizeBaseUrl(raw: string) {
+  // Supprime trailing slash
+  let url = (raw || "").trim().replace(/\/+$/, "");
+  // Si quelqu’un a mis .../api dans VITE_API_URL, on retire /api pour éviter /api/api/...
+  url = url.replace(/\/api$/i, "");
+  return url;
+}
+
 export default function AdminDashboard() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      setError(null);
 
-        const token = localStorage.getItem("token"); // ⚠️ adapte si ton token a un autre nom
-        if (!token) {
-          setError("Vous devez être connecté pour accéder à l'espace admin.");
-          setLoading(false);
-          return;
-        }
+      // ✅ Supporte plusieurs noms de token (au cas où)
+      const token =
+        localStorage.getItem("token") ||
+        localStorage.getItem("authToken") ||
+        localStorage.getItem("accessToken");
 
-        // ⚠️ Si tu as une variable d'env VITE_API_URL, utilise-la
-        const baseUrl = import.meta.env.VITE_API_URL || "";
-        const res = await fetch(`${baseUrl}/api/admin/users`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (!res.ok) {
-          if (res.status === 403) {
-            throw new Error("Accès refusé : vous n'êtes pas administrateur.");
-          }
-          throw new Error("Erreur lors du chargement des utilisateurs.");
-        }
-
-        const data = await res.json();
-        setUsers(data);
-      } catch (e: any) {
-        setError(e.message || "Erreur inconnue.");
-      } finally {
-        setLoading(false);
+      if (!token) {
+        setError("Vous devez être connecté pour accéder à l'espace admin.");
+        return;
       }
-    };
 
+      const rawBase = import.meta.env.VITE_API_URL || "";
+      const baseUrl = normalizeBaseUrl(rawBase);
+
+      const res = await fetch(`${baseUrl}/api/admin/users`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          throw new Error("Non autorisé : veuillez vous reconnecter.");
+        }
+        if (res.status === 403) {
+          throw new Error("Accès refusé : vous n'êtes pas administrateur.");
+        }
+        throw new Error("Erreur lors du chargement des utilisateurs.");
+      }
+
+      const data = await res.json();
+      setUsers(Array.isArray(data) ? data : []);
+    } catch (e: any) {
+      setError(e?.message || "Erreur inconnue.");
+      setUsers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="max-w-6xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-2">Espace Administrateur</h1>
-      <p className="text-neutral-600 mb-6">
-        Gestion des utilisateurs (version minimale).
-      </p>
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-3xl font-bold mb-2">Espace Administrateur</h1>
+          <p className="text-neutral-600">
+            Gestion des utilisateurs (version minimale).
+          </p>
+        </div>
 
-      {loading && (
-        <p className="text-neutral-600">Chargement...</p>
-      )}
+        <button
+          onClick={fetchUsers}
+          className="px-4 py-2 rounded-lg border border-neutral-300 hover:bg-neutral-50 transition-colors font-medium"
+        >
+          Recharger
+        </button>
+      </div>
+
+      {loading && <p className="text-neutral-600">Chargement...</p>}
 
       {error && (
         <div className="border border-red-200 bg-red-50 text-red-700 p-4 rounded-lg mb-4">
