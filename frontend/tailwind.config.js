@@ -15,6 +15,9 @@ export default {
           500: '#0ea5e9',
           600: '#0284c7',
           700: '#0369a1', // Ajout d'une teinte supplémentaire
+          800: '#075985',
+          900: '#0c4a6e',
+
         },
         secondary: {
           500: '#8b5cf6',
