@@ -12,6 +12,7 @@ export default {
         primary: {
           50: '#f0f9ff',
           100: '#e0f2fe', // Ajout d'une teinte supplémentaire
+          300: '#7dd3fc',
           500: '#0ea5e9',
           600: '#0284c7',
           700: '#0369a1', // Ajout d'une teinte supplémentaire
