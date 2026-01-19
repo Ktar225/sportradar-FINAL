@@ -14,21 +14,39 @@ export default function Footer() {
                 Sport<span className="text-primary-300">Radar</span>
               </span>
             </div>
+
             <p className="text-neutral-300 mb-6">
-              Votre coach numérique d'activités sportives locales, basé sur le bien-être,
+              Votre coach numérique d&apos;activités sportives locales, basé sur le bien-être,
               la proximité et la personnalisation.
             </p>
+
             <div className="flex space-x-4">
-              <a href="#" className="text-neutral-300 hover:text-primary-300 transition-colors">
+              <a
+                href="#"
+                aria-label="Instagram"
+                className="text-neutral-300 hover:text-primary-300 transition-colors"
+              >
                 <Instagram size={20} />
               </a>
-              <a href="#" className="text-neutral-300 hover:text-primary-300 transition-colors">
+              <a
+                href="#"
+                aria-label="Twitter"
+                className="text-neutral-300 hover:text-primary-300 transition-colors"
+              >
                 <Twitter size={20} />
               </a>
-              <a href="#" className="text-neutral-300 hover:text-primary-300 transition-colors">
+              <a
+                href="#"
+                aria-label="Facebook"
+                className="text-neutral-300 hover:text-primary-300 transition-colors"
+              >
                 <Facebook size={20} />
               </a>
-              <a href="#" className="text-neutral-300 hover:text-primary-300 transition-colors">
+              <a
+                href="mailto:contact@sportradar.com"
+                aria-label="Envoyer un email"
+                className="text-neutral-300 hover:text-primary-300 transition-colors"
+              >
                 <Mail size={20} />
               </a>
             </div>
@@ -56,6 +74,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/devenir-coach" className="text-neutral-300 hover:text-primary-300 transition-colors">
+                  Coachs / Associations
+                </Link>
+              </li>
+              <li>
                 <Link to="/login" className="text-neutral-300 hover:text-primary-300 transition-colors">
                   Connexion
                 </Link>
@@ -76,7 +99,7 @@ export default function Footer() {
             <ul className="space-y-3">
               <li>
                 <Link to="/cgv" className="text-neutral-300 hover:text-primary-300 transition-colors">
-                  Conditions d'utilisation
+                  Conditions d&apos;utilisation
                 </Link>
               </li>
               <li>
@@ -103,14 +126,22 @@ export default function Footer() {
               Contact
             </h6>
             <p className="text-neutral-300 mb-4">
-              Une question ? N'hésitez pas à nous contacter !
+              Une question ? N&apos;hésitez pas à nous contacter !
             </p>
+
             <a
               href="mailto:contact@sportradar.com"
-              className="text-primary-300 hover:text-primary-400 transition-colors"
+              className="text-primary-300 hover:text-primary-200 transition-colors font-medium"
             >
               contact@sportradar.com
             </a>
+
+            {/* ✅ CTA cohérent */}
+            <div className="mt-4">
+              <a href="mailto:contact@sportradar.com" className="btn-primary">
+                Nous contacter
+              </a>
+            </div>
           </div>
         </div>
 
