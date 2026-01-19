@@ -44,25 +44,25 @@ export default function Header() {
               Entreprise
             </Link>
 
-            {/* ✅ AJOUT : Coachs / Associations */}
+            {/* Coachs / Associations */}
             <Link to="/devenir-coach" className="text-neutral-700 hover:text-primary-500 transition-colors font-medium">
               Coachs / Associations
             </Link>
 
             {isAuthenticated ? (
-              <button
-                onClick={navigateToDashboard}
-                className="btn-primary"
-              >
+              <button onClick={navigateToDashboard} className="btn-primary">
                 Mon Espace
               </button>
             ) : (
               <div className="flex items-center space-x-4">
-                <Link to="/login" className="text-primary-500 hover:text-primary-600 transition-colors font-medium">
+                <Link
+                  to="/login"
+                  className="text-primary-700 hover:text-primary-800 transition-colors font-medium"
+                >
                   Connexion
                 </Link>
                 <Link to="/register" className="btn-primary">
-                  Je m'inscris
+                  Je m&apos;inscris
                 </Link>
               </div>
             )}
@@ -102,8 +102,6 @@ export default function Header() {
             >
               Entreprise
             </Link>
-
-            {/* ✅ AJOUT : Coachs / Associations */}
             <Link
               to="/devenir-coach"
               className="text-neutral-700 hover:text-primary-500 transition-colors font-medium py-2"
@@ -126,7 +124,7 @@ export default function Header() {
               <div className="flex flex-col space-y-3">
                 <Link
                   to="/login"
-                  className="text-primary-500 hover:text-primary-600 transition-colors font-medium py-2"
+                  className="text-primary-700 hover:text-primary-800 transition-colors font-medium py-2"
                   onClick={toggleMobileMenu}
                 >
                   Connexion
@@ -136,7 +134,7 @@ export default function Header() {
                   className="btn-primary w-full text-center"
                   onClick={toggleMobileMenu}
                 >
-                  Je m'inscris
+                  Je m&apos;inscris
                 </Link>
               </div>
             )}
