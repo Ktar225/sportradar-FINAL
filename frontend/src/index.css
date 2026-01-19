@@ -97,20 +97,21 @@
     focus:outline-none focus:ring-2 focus:ring-offset-2;
   }
 
-  /* ✅ CTA principal (plus contrasté) */
-  .btn-primary {
-    @apply btn bg-primary-700 text-white hover:bg-primary-800 focus:ring-primary-300;
-  }
+/* ✅ CTA principal (contraste OK, couleurs Tailwind sûres) */
+.btn-primary {
+  @apply btn bg-blue-700 text-white hover:bg-blue-800 focus:ring-blue-300;
+}
 
-  /* ✅ CTA secondaire standard (fond clair) */
-  .btn-outline {
-    @apply btn bg-transparent border-2 border-primary-700 text-primary-700 hover:bg-primary-50 focus:ring-primary-300;
-  }
+/* ✅ CTA secondaire standard (fond clair) */
+.btn-outline {
+  @apply btn bg-transparent border-2 border-blue-700 text-blue-700 hover:bg-blue-50 focus:ring-blue-300;
+}
 
-  /* ✅ CTA secondaire sur fond sombre (Hero) */
-  .btn-outline-white {
-    @apply btn bg-transparent border-2 border-white text-white hover:bg-white/10 focus:ring-white;
-  }
+/* ✅ CTA secondaire sur fond sombre (Hero) */
+.btn-outline-white {
+  @apply btn bg-transparent border-2 border-white text-white hover:bg-white/10 focus:ring-white;
+}
+
 
   .btn-secondary {
     @apply btn bg-secondary-600 text-white hover:bg-secondary-700 focus:ring-secondary-300;
