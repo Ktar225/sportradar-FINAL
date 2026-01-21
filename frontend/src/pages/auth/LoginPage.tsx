@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
-import { Activity, Mail, Lock, Loader2, Building2 } from 'lucide-react';
+import { useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
+import { Activity, Mail, Lock, Loader2, Building2 } from "lucide-react";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isBusinessLogin, setIsBusinessLogin] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +14,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || '/dashboard';
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,55 +22,29 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await login(email, password, isBusinessLogin);
+      // ✅ login() renvoie le user (avec role)
+      const meUser = await login(email, password, isBusinessLogin);
 
-      // ✅ Récupère le token (adapte si ton app stocke autre chose)
-      const token =
-        localStorage.getItem('token') ||
-        localStorage.getItem('authToken') ||
-        localStorage.getItem('accessToken');
-
-      // ✅ Si token dispo : on récupère le user pour lire role
-      if (token) {
-        const rawBase = import.meta.env.VITE_API_URL || '';
-        const baseUrl = rawBase.replace(/\/+$/, '').replace(/\/api$/i, ''); // évite /api/api
-        const meRes = await fetch(`${baseUrl}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (meRes.ok) {
-          const meUser = await meRes.json();
-
-          // ✅ ADMIN → /admin
-          if (meUser?.role === 'admin') {
-            navigate('/admin', { replace: true });
-            return;
-          }
-
-          // ✅ BUSINESS → /business
-          if (meUser?.isBusinessUser) {
-            navigate('/business', { replace: true });
-            return;
-          }
-
-          // ✅ USER → /dashboard (ou from)
-          navigate(from || '/dashboard', { replace: true });
-          return;
-        }
+      // ✅ Redirection par rôle (priorité)
+      if (meUser?.role === "admin") {
+        navigate("/admin", { replace: true });
+        return;
       }
 
-      // ✅ Fallback (si /me échoue)
-      if (isBusinessLogin) {
-        navigate('/business', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
+      if (meUser?.role === "coach") {
+        navigate("/coach", { replace: true }); // (tu créeras cette page)
+        return;
       }
+
+      if (meUser?.role === "business" || meUser?.isBusinessUser) {
+        navigate("/business", { replace: true });
+        return;
+      }
+
+      // ✅ user normal
+      navigate(from, { replace: true });
     } catch (err: any) {
-      const backendMessage =
-        err.response?.data?.msg ||
-        err.response?.data?.message ||
-        'Erreur de connexion. Veuillez réessayer.';
-      setError(backendMessage);
+      setError(err?.message || "Erreur de connexion. Veuillez réessayer.");
     } finally {
       setIsLoading(false);
     }
@@ -171,7 +145,7 @@ export default function LoginPage() {
 
         <div className="text-center mt-4">
           <p className="text-sm text-neutral-600">
-            Pas encore de compte ?{' '}
+            Pas encore de compte ?{" "}
             <Link to="/register" className="font-medium text-primary-600 hover:text-primary-500">
               S'inscrire
             </Link>
