@@ -102,3 +102,46 @@ router.delete("/:id", protect, async (req, res) => {
 });
 
 export default router;
+import { requireCoach } from "../middleware/authMiddleware.js";
+
+/**
+ * ✅ Publier une annonce coach
+ * POST /api/activities/coach
+ */
+router.post("/coach", protect, requireCoach, async (req, res) => {
+  const { title, description, location } = req.body;
+
+  if (!title) return res.status(400).json({ msg: "Titre requis" });
+
+  try {
+    const activity = await Activity.create({
+      kind: "coach",
+      coach: req.user.id,
+      title,
+      description: description || "",
+      location: location || "",
+    });
+
+    res.status(201).json(activity);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ msg: "Server Error" });
+  }
+});
+
+/**
+ * ✅ Liste des annonces du coach connecté
+ * GET /api/activities/coach/mine
+ */
+router.get("/coach/mine", protect, requireCoach, async (req, res) => {
+  try {
+    const activities = await Activity.find({
+      kind: "coach",
+      coach: req.user.id,
+    }).sort({ createdAt: -1 });
+
+    res.json(activities);
+  } catch (err) {
+    res.status(500).json({ msg: "Server Error" });
+  }
+});
