@@ -1,30 +1,48 @@
 import mongoose from "mongoose";
 
-const ActivitySchema = new mongoose.Schema(
+const activitySchema = new mongoose.Schema(
   {
-    title: { type: String, required: true },
-    description: { type: String, required: true },
-
-    // 🔹 Créateur (user ou coach)
-    createdBy: {
+    user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: true, // owner (coach/user)
     },
 
-    // 🔹 Pour savoir si c’est une annonce coach
-    createdByRole: {
+    // ✅ ancien champ (on le garde)
+    name: {
       type: String,
-      enum: ["user", "coach"],
       required: true,
+      trim: true,
     },
 
-    // (pour plus tard)
-    date: Date,
-    time: String,
-    location: String,
+    // ✅ nouveau : description affichable côté coach + discover
+    description: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 2000,
+    },
+
+    type: {
+      type: String,
+      default: "other",
+    },
+
+    // ✅ créneaux (pour l’instant strings, on pourra passer en Date plus tard)
+    date: { type: String, default: null },
+    time: { type: String, default: null },
+
+    duration: { type: String, default: null },
+
+    // ✅ publié / visible dans Discover
+    isPublic: { type: Boolean, default: true },
+
+    // (optionnel plus tard)
+    // location: { type: String, default: "" },
+    // price: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
 
-export default mongoose.model("Activity", ActivitySchema);
+const Activity = mongoose.model("Activity", activitySchema);
+export default Activity;
