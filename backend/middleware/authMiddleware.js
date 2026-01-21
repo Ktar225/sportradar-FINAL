@@ -26,3 +26,10 @@ export const protect = async (req, res, next) => {
     return res.status(401).json({ message: 'Non autorisé, pas de token' });
   }
 };
+export const requireCoach = (req, res, next) => {
+  if (req.user.role !== "coach") {
+    return res.status(403).json({ msg: "Accès réservé aux coachs" });
+  }
+  next();
+};
+
