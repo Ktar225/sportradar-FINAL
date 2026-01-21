@@ -1,20 +1,27 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
-import { Activity, Mail, Lock, User, Loader2, Building2 } from "lucide-react";
+import { Activity, Mail, Lock, User, Loader2, Building2, Users } from "lucide-react";
+
+type AccountType = "user" | "coach" | "business";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [isBusinessUser, setIsBusinessUser] = useState(false);
+
+  // ✅ Nouveau : type de compte (au lieu d’une simple checkbox)
+  const [accountType, setAccountType] = useState<AccountType>("user");
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  // ✅ Fonction de soumission du formulaire
+  const isBusinessUser = accountType === "business";
+  const role = accountType; // "user" | "coach" | "business"
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -22,22 +29,26 @@ export default function RegisterPage() {
 
     try {
       // Découpe du nom complet en prénom et nom
-      const [firstName, ...lastNameParts] = name.trim().split(" ");
-      const lastName = lastNameParts.join(" ") || "Entreprise";
+      const [firstNameRaw, ...lastNameParts] = name.trim().split(" ");
+      const firstName = firstNameRaw || (isBusinessUser ? "Entreprise" : "Utilisateur");
+      const lastName = lastNameParts.join(" ") || (isBusinessUser ? "SportRadar" : "Client");
 
-      // ✅ Appel à register() avec le booléen isBusinessUser
+      // ✅ On envoie role au backend
       await register(
         {
           firstName,
           lastName,
           email,
           password,
+          role, // ✅ AJOUT IMPORTANT
         },
-        isBusinessUser // ✅ on lui passe ici si c'est une entreprise
+        isBusinessUser
       );
 
-      // ✅ Redirection après inscription
-      navigate(isBusinessUser ? "/business" : "/dashboard", { replace: true });
+      // ✅ Redirection
+      if (role === "business") navigate("/business", { replace: true });
+      else if (role === "coach") navigate("/dashboard", { replace: true }); // (on fera un /coach plus tard)
+      else navigate("/dashboard", { replace: true });
     } catch (err) {
       console.error("Erreur d'inscription :", err);
       setError("Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
@@ -57,7 +68,6 @@ export default function RegisterPage() {
           <p className="mt-2 text-neutral-600">Créez votre compte SportRadar</p>
         </div>
 
-        {/* Message d'erreur */}
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
             {error}
@@ -66,10 +76,65 @@ export default function RegisterPage() {
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
+            {/* ✅ Type de compte */}
+            <div>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">
+                Type de compte
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAccountType("user")}
+                  className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition
+                    ${
+                      accountType === "user"
+                        ? "border-primary-700 bg-primary-50 text-primary-800"
+                        : "border-neutral-300 hover:bg-neutral-50"
+                    }`}
+                >
+                  <User className="h-4 w-4" />
+                  Utilisateur
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAccountType("coach")}
+                  className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition
+                    ${
+                      accountType === "coach"
+                        ? "border-primary-700 bg-primary-50 text-primary-800"
+                        : "border-neutral-300 hover:bg-neutral-50"
+                    }`}
+                >
+                  <Users className="h-4 w-4" />
+                  Coach
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAccountType("business")}
+                  className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition
+                    ${
+                      accountType === "business"
+                        ? "border-primary-700 bg-primary-50 text-primary-800"
+                        : "border-neutral-300 hover:bg-neutral-50"
+                    }`}
+                >
+                  <Building2 className="h-4 w-4" />
+                  Entreprise
+                </button>
+              </div>
+
+              <p className="text-xs text-neutral-500 mt-2">
+                Coach = publier des activités et recevoir des réservations (à venir).
+              </p>
+            </div>
+
             {/* Nom complet */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-neutral-700 mb-1">
-                Nom complet
+                {accountType === "business" ? "Nom de l’entreprise" : "Nom complet"}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -83,7 +148,11 @@ export default function RegisterPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="block w-full pl-10 pr-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
-                  placeholder="Jean Dupont ou Nom de l’entreprise"
+                  placeholder={
+                    accountType === "business"
+                      ? "Nom de l’entreprise"
+                      : "Jean Dupont"
+                  }
                 />
               </div>
             </div>
@@ -133,27 +202,9 @@ export default function RegisterPage() {
                 />
               </div>
             </div>
-
-            {/* Case à cocher entreprise */}
-            <div className="flex items-center">
-              <input
-                id="business-account"
-                name="business-account"
-                type="checkbox"
-                checked={isBusinessUser}
-                onChange={(e) => setIsBusinessUser(e.target.checked)}
-                className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-neutral-300 rounded"
-              />
-              <div className="ml-2 flex items-center">
-                <Building2 className="h-4 w-4 text-neutral-500 mr-1" />
-                <label htmlFor="business-account" className="text-sm text-neutral-700">
-                  Créer un compte entreprise
-                </label>
-              </div>
-            </div>
           </div>
 
-          {/* Bouton d’inscription */}
+          {/* Bouton */}
           <div>
             <button
               type="submit"
@@ -165,7 +216,7 @@ export default function RegisterPage() {
             </button>
           </div>
 
-          {/* Lien de connexion */}
+          {/* Lien login */}
           <div className="text-center">
             <p className="text-sm text-neutral-600">
               Déjà inscrit ?{" "}
