@@ -4,74 +4,101 @@ import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// @route   GET api/activities
-// @desc    Get user's activities
+/**
+ * ✅ Petit middleware local : autorise seulement certains rôles
+ * (Si ton token ne contient pas role, on retombe sur "user")
+ */
+const requireRole = (allowed = []) => (req, res, next) => {
+  const role = req.user?.role || "user";
+  if (!allowed.includes(role)) {
+    return res.status(403).json({ msg: "Accès refusé (rôle non autorisé)." });
+  }
+  next();
+};
+
+// @route   GET /api/activities
+// @desc    Get current user's activities (user ou coach = ses propres activités)
 // @access  Private
 router.get("/", protect, async (req, res) => {
-    try {
-        const activities = await Activity.find({ user: req.user.id });
-        res.json(activities);
-    } catch (err) {
-        res.status(500).send("Server Error");
-    }
+  try {
+    const activities = await Activity.find({ user: req.user.id }).sort({ createdAt: -1 });
+    res.json(activities);
+  } catch (err) {
+    console.error("❌ GET /activities :", err.message);
+    res.status(500).json({ msg: "Server Error" });
+  }
 });
 
-// @route   POST api/activities
-// @desc    Add new activity
-// @access  Private
-router.post("/", protect, async (req, res) => {
-    const { name, type, date, time, duration } = req.body;
+// @route   POST /api/activities
+// @desc    Coach publishes a new activity (ou admin)
+// @access  Private (coach/admin)
+router.post("/", protect, requireRole(["coach", "admin"]), async (req, res) => {
+  try {
+    /**
+     * ✅ Compatibilité :
+     * - ton front envoie: title, description
+     * - ton ancien code attend: name, type, date, time, duration
+     */
+    const {
+      title,
+      description,
+      name,
+      type,
+      date,
+      time,
+      duration,
+      // si plus tard tu ajoutes:
+      location,
+      price,
+    } = req.body;
 
-    try {
-        const newActivity = new Activity({
-            user: req.user.id,
-            name,
-            type,
-            date,
-            time,
-            duration,
-        });
+    const activityName = (title || name || "").trim();
 
-        const activity = await newActivity.save();
-        res.json(activity);
-    } catch (err) {
-        console.error(err.message);
-        res.status(500).send("Server Error");
+    if (!activityName) {
+      return res.status(400).json({ msg: "Le titre est obligatoire." });
     }
+
+    const newActivity = new Activity({
+      user: req.user.id, // owner (coach)
+      name: activityName, // ✅ on stocke dans name pour rester compatible avec ton modèle actuel
+      description: (description || "").trim(), // ✅ si ton schema a description, sinon ça sera ignoré
+      type: type || "other",
+      date: date || null,
+      time: time || null,
+      duration: duration ?? null,
+      location: location || undefined,
+      price: price ?? undefined,
+    });
+
+    const saved = await newActivity.save();
+    return res.status(201).json(saved);
+  } catch (err) {
+    console.error("❌ POST /activities :", err.message);
+    res.status(500).json({ msg: "Server Error" });
+  }
 });
 
-// @route   DELETE api/activities/:id
-// @desc    Delete activity
-// @access  Private
-// @route   DELETE api/activities/:id
-// @desc    Delete activity
+// @route   DELETE /api/activities/:id
+// @desc    Delete an activity (owner only)
 // @access  Private
 router.delete("/:id", protect, async (req, res) => {
   try {
-    console.log("🧩 Requête DELETE reçue !");
-    console.log("➡️ ID reçu :", req.params.id);
-    console.log("👤 Utilisateur connecté :", req.user?.id);
-
     const activity = await Activity.findById(req.params.id);
 
     if (!activity) {
-      console.log("⚠️ Activité non trouvée !");
       return res.status(404).json({ msg: "Activity not found" });
     }
 
     if (activity.user.toString() !== req.user.id) {
-      console.log("🚫 Non autorisé : activité appartenant à un autre utilisateur");
       return res.status(401).json({ msg: "Not authorized" });
     }
 
     await Activity.findByIdAndDelete(req.params.id);
-    console.log("✅ Activité supprimée :", activity._id);
     res.json({ msg: "Activity removed" });
   } catch (err) {
-    console.error("❌ Erreur serveur :", err.message);
-    res.status(500).send("Server Error");
+    console.error("❌ DELETE /activities/:id :", err.message);
+    res.status(500).json({ msg: "Server Error" });
   }
 });
-
 
 export default router;
