@@ -4,97 +4,105 @@ import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-/**
- * ✅ Autorisation par rôle
- */
-const requireRole = (allowed = []) => (req, res, next) => {
-  const role = req.user?.role || "user";
-  if (!allowed.includes(role)) {
-    return res.status(403).json({ msg: "Accès refusé (rôle non autorisé)." });
-  }
-  next();
-};
-
-/**
- * ✅ PUBLIC — pour DISCOVER
- * GET /api/activities/public
- */
-router.get("/public", async (req, res) => {
+/* =========================================================
+   ✅ PUBLIC — DISCOVER
+   GET /api/activities
+   -> toutes les activités publiées (visibles par tous)
+========================================================= */
+router.get("/", async (req, res) => {
   try {
-    const activities = await Activity.find({ isPublic: true })
-      .populate("user", "firstName lastName role isBusinessUser")
-      .sort({ createdAt: -1 });
+    const activities = await Activity.find()
+      .sort({ createdAt: -1 })
+      .populate("coach", "firstName lastName email role");
 
     res.json(activities);
   } catch (err) {
-    console.error("❌ GET /activities/public :", err.message);
+    console.error("❌ GET /api/activities:", err.message);
     res.status(500).json({ msg: "Server Error" });
   }
 });
 
-/**
- * ✅ PRIVATE — activités du user connecté (coach => ses publications)
- * GET /api/activities
- */
-router.get("/", protect, async (req, res) => {
+/* =========================================================
+   ✅ COACH — LISTE SES ACTIVITÉS
+   GET /api/activities/coach
+========================================================= */
+router.get("/coach", protect, async (req, res) => {
   try {
-    const activities = await Activity.find({ user: req.user.id }).sort({ createdAt: -1 });
-    res.json(activities);
-  } catch (err) {
-    console.error("❌ GET /activities :", err.message);
-    res.status(500).json({ msg: "Server Error" });
-  }
-});
-
-/**
- * ✅ COACH/ADMIN — publier une activité
- * POST /api/activities
- */
-router.post("/", protect, requireRole(["coach", "admin"]), async (req, res) => {
-  try {
-    const { title, description, name, type, date, time, duration } = req.body;
-
-    const activityName = (title || name || "").trim();
-    if (!activityName) {
-      return res.status(400).json({ msg: "Le titre est obligatoire." });
+    if (req.user?.role !== "coach") {
+      return res.status(403).json({ msg: "Accès refusé (coach uniquement)" });
     }
 
-    const newActivity = new Activity({
-      user: req.user.id,
-      name: activityName,
-      description: (description || "").trim(),
-      type: type || "other",
-      date: date || null,
-      time: time || null,
-      duration: duration || null,
-      isPublic: true,
+    const activities = await Activity.find({ coach: req.user.id }).sort({
+      createdAt: -1,
     });
 
-    const saved = await newActivity.save();
-    return res.status(201).json(saved);
+    res.json(activities);
   } catch (err) {
-    console.error("❌ POST /activities :", err.message);
+    console.error("❌ GET /api/activities/coach:", err.message);
     res.status(500).json({ msg: "Server Error" });
   }
 });
 
-/**
- * ✅ DELETE owner
- * DELETE /api/activities/:id
- */
-router.delete("/:id", protect, async (req, res) => {
+/* =========================================================
+   ✅ COACH — CREATE
+   POST /api/activities
+========================================================= */
+router.post("/", protect, async (req, res) => {
   try {
-    const activity = await Activity.findById(req.params.id);
-
-    if (!activity) return res.status(404).json({ msg: "Activity not found" });
-    if (activity.user.toString() !== req.user.id) {
-      return res.status(401).json({ msg: "Not authorized" });
+    if (req.user?.role !== "coach") {
+      return res.status(403).json({ msg: "Seuls les coachs peuvent publier" });
     }
 
-    await Activity.findByIdAndDelete(req.params.id);
-    res.json({ msg: "Activity removed" });
+    const { title, description, city, latitude, longitude, durationMin } =
+      req.body;
+
+    if (!title || !description || !city || !durationMin) {
+      return res.status(400).json({
+        msg: "Champs requis : title, description, city, durationMin",
+      });
+    }
+
+    const activity = await Activity.create({
+      title,
+      description,
+      city,
+      latitude: latitude ?? null,
+      longitude: longitude ?? null,
+      durationMin,
+      coach: req.user.id,
+    });
+
+    res.status(201).json(activity);
   } catch (err) {
-    console.error("❌ DELETE /activities/:id :", err.message);
+    console.error("❌ POST /api/activities:", err.message);
+    res.status(500).json({ msg: "Server Error" });
+  }
+});
+
+/* =========================================================
+   ✅ COACH — DELETE (propriétaire)
+   DELETE /api/activities/:id
+========================================================= */
+router.delete("/:id", protect, async (req, res) => {
+  try {
+    if (req.user?.role !== "coach") {
+      return res.status(403).json({ msg: "Accès refusé (coach uniquement)" });
+    }
+
+    const activity = await Activity.findById(req.params.id);
+
+    if (!activity) {
+      return res.status(404).json({ msg: "Activité introuvable" });
+    }
+
+    if (activity.coach.toString() !== req.user.id) {
+      return res.status(403).json({ msg: "Non autorisé" });
+    }
+
+    await activity.deleteOne();
+    res.json({ msg: "Activité supprimée" });
+  } catch (err) {
+    console.error("❌ DELETE /api/activities/:id:", err.message);
     res.status(500).json({ msg: "Server Error" });
   }
 });
