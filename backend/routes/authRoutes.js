@@ -7,7 +7,7 @@ const router = express.Router();
 
 /* -------------------- 🔹 INSCRIPTION -------------------- */
 router.post("/register", async (req, res) => {
-  const { firstName, lastName, email, password, isBusinessUser } = req.body;
+  const { firstName, lastName, email, password, isBusinessUser, role } = req.body;
 
   try {
     console.log("📩 [REGISTER] Données reçues :", req.body);
@@ -17,12 +17,16 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ msg: "Un compte avec cet email existe déjà." });
     }
 
+    // ✅ Rôle final : priorité au role (coach), sinon business, sinon user
+    const finalRole = role || (isBusinessUser ? "business" : "user");
+
     const newUser = new User({
       firstName,
       lastName,
       email,
       password,
       isBusinessUser: !!isBusinessUser,
+      role: finalRole, // ✅ IMPORTANT
     });
 
     await newUser.save();
@@ -31,14 +35,16 @@ router.post("/register", async (req, res) => {
       user: {
         id: newUser.id,
         isBusinessUser: newUser.isBusinessUser,
-        role: newUser.role, // ✅ AJOUT
+        role: newUser.role,
       },
     };
 
     jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "5d" }, (err, token) => {
       if (err) throw err;
 
-      console.log(`✅ [REGISTER] Compte créé : ${newUser.email} (${newUser.isBusinessUser ? "Entreprise" : "Utilisateur"})`);
+      console.log(
+        `✅ [REGISTER] Compte créé : ${newUser.email} (role=${newUser.role})`
+      );
 
       res.json({
         token,
@@ -48,7 +54,7 @@ router.post("/register", async (req, res) => {
           lastName: newUser.lastName,
           email: newUser.email,
           isBusinessUser: newUser.isBusinessUser,
-          role: newUser.role, // ✅ AJOUT
+          role: newUser.role,
         },
       });
     });
@@ -75,16 +81,23 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ msg: "Identifiants invalides (mot de passe incorrect)." });
     }
 
-    // ✅ Admin peut se connecter sans être bloqué par les checks business/user
+    // ✅ Admin ne subit pas les checks
     const isAdmin = user.role === "admin";
 
-    if (!isAdmin) {
-      if (isBusinessLogin && !user.isBusinessUser) {
-        return res.status(403).json({ msg: "Ce compte est réservé à un espace utilisateur." });
-      }
+    // ✅ Coach = espace “user” (donc autorisé si isBusinessLogin = false)
+    const isCoach = user.role === "coach";
 
-      if (!isBusinessLogin && user.isBusinessUser) {
-        return res.status(403).json({ msg: "Ce compte est réservé à un espace entreprise." });
+    if (!isAdmin) {
+      // Si on tente "Connexion entreprise"
+      if (isBusinessLogin) {
+        if (user.role !== "business" && !user.isBusinessUser) {
+          return res.status(403).json({ msg: "Ce compte n'est pas un compte entreprise." });
+        }
+      } else {
+        // Connexion utilisateur (user/coach)
+        if (user.role === "business" || user.isBusinessUser) {
+          return res.status(403).json({ msg: "Ce compte est réservé à un espace entreprise." });
+        }
       }
     }
 
@@ -92,14 +105,14 @@ router.post("/login", async (req, res) => {
       user: {
         id: user.id,
         isBusinessUser: user.isBusinessUser,
-        role: user.role, // ✅ AJOUT
+        role: user.role,
       },
     };
 
     jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "5d" }, (err, token) => {
       if (err) throw err;
 
-      console.log(`✅ [LOGIN] Connexion réussie : ${email} (${user.isBusinessUser ? "Entreprise" : "Utilisateur"})`);
+      console.log(`✅ [LOGIN] Connexion réussie : ${email} (role=${user.role})`);
 
       res.json({
         token,
@@ -109,7 +122,7 @@ router.post("/login", async (req, res) => {
           lastName: user.lastName,
           email: user.email,
           isBusinessUser: user.isBusinessUser,
-          role: user.role, // ✅ AJOUT
+          role: user.role,
         },
       });
     });
