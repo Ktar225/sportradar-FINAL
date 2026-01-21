@@ -27,7 +27,7 @@ const BecomeCoachPage = lazy(() => import("./pages/public/BecomeCoachPage"));
 // Admin page
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 
-// ✅ Coach pages
+// Coach pages
 const CoachDashboard = lazy(() => import("./pages/coach/CoachDashboard"));
 const CoachPublish = lazy(() => import("./pages/coach/CoachPublish"));
 
@@ -43,26 +43,35 @@ const BusinessEmployees = lazy(() => import("./pages/business/BusinessEmployees"
 const BusinessChallenges = lazy(() => import("./pages/business/BusinessChallenges"));
 const BusinessReports = lazy(() => import("./pages/business/BusinessReports"));
 
+type Role = "user" | "coach" | "business" | "admin";
+
 /**
- * ✅ Protection simple par rôle
+ * ✅ Protection par rôle (propre)
  * - si pas connecté => /login
- * - si mauvais rôle => redirection vers /dashboard
+ * - si mauvais rôle => redirection logique selon rôle
  */
 function RequireRole({
   allowedRoles,
   children,
 }: {
-  allowedRoles: Array<"user" | "coach" | "business" | "admin">;
+  allowedRoles: Role[];
   children: JSX.Element;
 }) {
-  const { isAuthenticated, user } = useAuth() as any;
+  const { isAuthenticated, user, isLoading } = useAuth();
+
+  if (isLoading) return <LoadingSpinner />;
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
-  const role = user?.role || "user";
-  if (!allowedRoles.includes(role)) return <Navigate to="/dashboard" replace />;
+  const role = (user?.role as Role) || "user";
+  if (allowedRoles.includes(role)) return children;
 
-  return children;
+  // ✅ redirection logique selon rôle
+  if (role === "admin") return <Navigate to="/admin" replace />;
+  if (role === "coach") return <Navigate to="/coach" replace />;
+  if (role === "business") return <Navigate to="/business" replace />;
+
+  return <Navigate to="/dashboard" replace />;
 }
 
 function App() {
