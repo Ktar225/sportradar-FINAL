@@ -1,21 +1,20 @@
-import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function CoachPublish() {
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-
-  const [isLoading, setIsLoading] = useState(false);
+  const [city, setCity] = useState("Paris");
+  const [durationMin, setDurationMin] = useState(60);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setSuccess(null);
-    setIsLoading(true);
+    setLoading(true);
 
     try {
       const token =
@@ -24,38 +23,39 @@ export default function CoachPublish() {
         localStorage.getItem("accessToken");
 
       if (!token) {
-        setError("Vous devez être connecté pour publier une activité.");
-        setIsLoading(false);
+        setError("Vous devez être connecté.");
         return;
       }
 
-      // ✅ VITE_API_URL = "http://localhost:5000/api" (chez toi)
-      const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+      const apiBase = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
-     const res = await fetch(`${baseUrl}/coach/activities`, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  },
-  body: JSON.stringify({
-    title,
-    description,
-  }),
-});
+      // ⚠️ ton VITE_API_URL est déjà "http://localhost:5000/api"
+      const res = await fetch(`${apiBase}/activities`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          title,
+          description,
+          city,
+          durationMin,
+          latitude: null,
+          longitude: null,
+        }),
+      });
 
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        throw new Error(data?.msg || data?.message || "Erreur lors de la publication.");
+        throw new Error(data?.msg || "Erreur lors de la publication");
       }
 
-      setSuccess("Activité publiée avec succès ✅");
-      // ✅ petite redirection vers l’espace coach
-      setTimeout(() => navigate("/coach", { replace: true }), 400);
-    } catch (err: any) {
-      setError(err?.message || "Erreur inconnue.");
+      navigate("/coach", { replace: true });
+    } catch (e: any) {
+      setError(e.message || "Erreur inconnue");
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
@@ -65,7 +65,7 @@ export default function CoachPublish() {
         <div>
           <h1 className="text-3xl font-bold text-neutral-900">Publier une activité</h1>
           <p className="text-neutral-600 mt-2">
-            Renseignez les informations principales (on ajoutera date/heure/lieu ensuite).
+            Renseignez les infos principales. (Date/heure/lieu détaillés = étape suivante)
           </p>
         </div>
 
@@ -74,49 +74,74 @@ export default function CoachPublish() {
         </Link>
       </div>
 
-      {/* ✅ feedback */}
       {error && (
-        <div className="mt-6 border border-red-200 bg-red-50 text-red-700 p-3 rounded-lg">
+        <div className="mt-6 border border-red-200 bg-red-50 text-red-700 p-4 rounded-lg">
           {error}
-        </div>
-      )}
-      {success && (
-        <div className="mt-6 border border-green-200 bg-green-50 text-green-700 p-3 rounded-lg">
-          {success}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="mt-8 card p-6 space-y-4">
         <div>
-          <label className="block text-sm font-medium text-neutral-700 mb-1">Titre</label>
+          <label className="block text-sm font-medium text-neutral-700 mb-1">
+            Titre
+          </label>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full border border-neutral-300 rounded-lg px-3 py-2"
             placeholder="Ex : Renforcement musculaire"
             required
-            disabled={isLoading}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-neutral-700 mb-1">Description</label>
+          <label className="block text-sm font-medium text-neutral-700 mb-1">
+            Description
+          </label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full border border-neutral-300 rounded-lg px-3 py-2 min-h-[120px]"
+            className="w-full border border-neutral-300 rounded-lg px-3 py-2 min-h-[140px]"
             placeholder="Décrivez l’activité, le niveau, le matériel…"
             required
-            disabled={isLoading}
           />
         </div>
 
-        <button className="btn-primary w-full" type="submit" disabled={isLoading}>
-          {isLoading ? "Publication..." : "Publier l’activité"}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-neutral-700 mb-1">
+              Ville
+            </label>
+            <input
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="w-full border border-neutral-300 rounded-lg px-3 py-2"
+              placeholder="Ex : Paris"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-neutral-700 mb-1">
+              Durée (minutes)
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={durationMin}
+              onChange={(e) => setDurationMin(Number(e.target.value))}
+              className="w-full border border-neutral-300 rounded-lg px-3 py-2"
+              required
+            />
+          </div>
+        </div>
+
+        <button className="btn-primary w-full" type="submit" disabled={loading}>
+          {loading ? "Publication..." : "Publier"}
         </button>
 
         <p className="text-xs text-neutral-500">
-          Prochaine étape : date/heure/lieu + réservation + enregistrement en base.
+          Prochaine étape : date/heure/lieu + réservation.
         </p>
       </form>
     </div>
