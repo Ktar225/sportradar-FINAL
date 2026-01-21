@@ -23,6 +23,7 @@ import weatherRoutes from "./routes/weatherRoutes.js";
 import badgeRoutes from "./routes/badgesRoutes.js";
 import businessEmployeesRoutes from "./routes/businessEmployeesRoutes.js";
 import businessDashboardRoutes from "./routes/businessDashboardRoutes.js";
+import coachActivitiesRoutes from "./routes/coachActivitiesRoutes.js";
 
 // ✅ AJOUT ADMIN
 import adminRoutes from "./routes/adminRoutes.js";
@@ -77,6 +78,7 @@ app.use("/api/weather", weatherRoutes);
 app.use("/api/badges", badgeRoutes);
 app.use("/api/business", businessEmployeesRoutes);
 app.use("/api/businessDashboard", businessDashboardRoutes);
+app.use("/api/coach/activities", coachActivitiesRoutes);
 
 // ✅ ROUTES ADMIN
 app.use("/api/admin", adminRoutes);
