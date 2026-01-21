@@ -2,17 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { activities } from "../../utils/activities";
 
-// 🔹 Icône personnalisée pour le marqueur utilisateur
-const userIcon = new L.Icon({
-  iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-});
-
-// 🔹 Icône pour les activités (on garde le même, c'est ok pour rattrapage)
-const activityIcon = new L.Icon({
+// ✅ Icône Leaflet (fix pour Vite/React)
+const markerIcon = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
   iconSize: [25, 41],
   iconAnchor: [12, 41],
@@ -20,22 +12,72 @@ const activityIcon = new L.Icon({
 
 function SetViewOnLocation({ position }: { position: [number, number] | null }) {
   const map = useMap();
-
   useEffect(() => {
-    if (position) {
-      map.setView(position, 13);
-    }
+    if (position) map.setView(position, 13);
   }, [position, map]);
-
   return null;
 }
+
+type ActivityLite = {
+  id: string;
+  title: string;
+  level: "Débutant" | "Intermédiaire" | "Avancé";
+  city: string;
+  coords: [number, number];
+  durationMin: number;
+  coachName: string;
+  price?: string;
+};
+
+const timeSlots = ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"];
 
 export default function DiscoverPage() {
   const [position, setPosition] = useState<[number, number] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const fallbackCenter: [number, number] = [48.8566, 2.3522]; // Paris par défaut
-  const center = position || fallbackCenter;
+  // ✅ Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState<ActivityLite | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string>("");
+  const [selectedTime, setSelectedTime] = useState<string>(timeSlots[0]);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // ✅ Exemple d’activités (Option A = mock côté front)
+  const activities: ActivityLite[] = useMemo(
+    () => [
+      {
+        id: "a1",
+        title: "Running collectif",
+        level: "Débutant",
+        city: "Paris",
+        coords: [48.8566, 2.3522],
+        durationMin: 60,
+        coachName: "Coach Alex",
+        price: "Gratuit",
+      },
+      {
+        id: "a2",
+        title: "Renforcement musculaire",
+        level: "Intermédiaire",
+        city: "Paris",
+        coords: [48.8606, 2.3376],
+        durationMin: 45,
+        coachName: "Studio Fit",
+        price: "10€",
+      },
+      {
+        id: "a3",
+        title: "Yoga en plein air",
+        level: "Tous niveaux",
+        city: "Paris",
+        coords: [48.8462, 2.3371],
+        durationMin: 50,
+        coachName: "Association Zen",
+        price: "8€",
+      } as any,
+    ],
+    []
+  );
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -50,113 +92,205 @@ export default function DiscoverPage() {
       },
       (err) => {
         console.error("Erreur de géolocalisation :", err);
-        setError("Impossible d'obtenir votre position. La carte est centrée sur Paris.");
+        setError("Impossible d'obtenir votre position.");
       }
     );
   }, []);
 
-  // Données mock (plus tard tu pourras les remplacer par un fetch backend)
-  const list = useMemo(() => activities, []);
+  const openBookingModal = (activity: ActivityLite) => {
+    setSelectedActivity(activity);
+    setSelectedDate(""); // reset
+    setSelectedTime(timeSlots[0]);
+    setSuccessMsg(null);
+    setIsModalOpen(true);
+  };
 
-  const handleReserve = (activityId: number) => {
-    // Version simple pour rattrapage : action visible
-    alert(`Réservation demandée pour l'activité #${activityId} ✅`);
+  const closeBookingModal = () => {
+    setIsModalOpen(false);
+    setSelectedActivity(null);
+  };
+
+  const handleConfirm = () => {
+    if (!selectedActivity) return;
+
+    if (!selectedDate) {
+      setSuccessMsg(null);
+      setError("Veuillez sélectionner une date pour réserver.");
+      return;
+    }
+
+    // ✅ Option A = démo front
+    setError(null);
+    setSuccessMsg(
+      `Réservation confirmée (démo) : "${selectedActivity.title}" le ${selectedDate} à ${selectedTime}.`
+    );
+
+    // auto-close après 1.5s (optionnel)
+    setTimeout(() => {
+      closeBookingModal();
+      setSuccessMsg(null);
+    }, 1500);
   };
 
   return (
     <div className="p-6">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-2xl font-bold mb-2 text-center">
-          Découvrir les activités autour de vous
-        </h1>
-        <p className="text-neutral-600 mb-6 text-center">
-          Consultez les activités sur la carte et réservez en un clic.
+      <div className="text-center mb-6">
+        <h1 className="text-2xl font-bold mb-2">Découvrir les activités autour de vous</h1>
+        <p className="text-neutral-600">
+          Consultez la carte puis réservez une activité en choisissant une <strong>date</strong> et un{" "}
+          <strong>créneau horaire</strong>.
         </p>
+      </div>
 
-        {error && <p className="text-red-500 mb-4 text-center">{error}</p>}
+      {error && (
+        <div className="max-w-3xl mx-auto border border-red-200 bg-red-50 text-red-700 p-4 rounded-lg mb-4">
+          {error}
+        </div>
+      )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Carte */}
-          <div className="lg:col-span-2 w-full h-[70vh] rounded-xl overflow-hidden shadow-lg">
-            <MapContainer center={center} zoom={13} style={{ height: "100%", width: "100%" }}>
-              <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
+      {/* MAP */}
+      <div className="w-full h-[60vh] rounded-xl overflow-hidden shadow-lg mb-8">
+        <MapContainer
+          center={position || [48.8566, 2.3522]}
+          zoom={13}
+          style={{ height: "100%", width: "100%" }}
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
 
-              {/* Position utilisateur */}
-              {position && (
-                <Marker position={position} icon={userIcon}>
-                  <Popup>Vous êtes ici 📍</Popup>
-                </Marker>
-              )}
+          {position && (
+            <Marker position={position} icon={markerIcon}>
+              <Popup>Vous êtes ici 📍</Popup>
+            </Marker>
+          )}
 
-              {/* Activités */}
-              {list.map((a) => (
-                <Marker key={a.id} position={[a.lat, a.lng]} icon={activityIcon}>
-                  <Popup>
-                    <div className="space-y-1">
-                      <div className="font-semibold">{a.title}</div>
-                      <div className="text-sm">
-                        {a.sport} • {a.city}
-                      </div>
-                      <div className="text-sm">{a.address}</div>
-                      <div className="text-sm">Coach : {a.coachName}</div>
-                      <div className="text-sm font-semibold">{a.price}€</div>
-                      <button
-                        onClick={() => handleReserve(a.id)}
-                        style={{
-                          marginTop: 8,
-                          padding: "6px 10px",
-                          borderRadius: 8,
-                          border: "none",
-                          cursor: "pointer",
-                        }}
-                      >
-                        Réserver
-                      </button>
-                    </div>
-                  </Popup>
-                </Marker>
-              ))}
-
-              <SetViewOnLocation position={position} />
-            </MapContainer>
-          </div>
-
-          {/* Liste activités */}
-          <aside className="lg:col-span-1">
-            <div className="bg-white rounded-xl shadow-lg p-4">
-              <h2 className="text-lg font-semibold mb-3">Activités disponibles</h2>
-
-              <div className="space-y-3">
-                {list.map((a) => (
-                  <div key={a.id} className="border rounded-lg p-3">
-                    <div className="font-semibold">{a.title}</div>
-                    <div className="text-sm text-neutral-600">
-                      {a.sport} • {a.city}
-                    </div>
-                    <div className="text-sm text-neutral-600">{a.address}</div>
-                    <div className="text-sm text-neutral-600">Coach : {a.coachName}</div>
-                    <div className="text-sm font-semibold mt-1">{a.price}€</div>
-
-                    <button
-                      onClick={() => handleReserve(a.id)}
-                      className="mt-3 w-full bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-500 transition-colors"
-                    >
-                      Réserver
-                    </button>
+          {/* Markers activités mock */}
+          {activities.map((a) => (
+            <Marker key={a.id} position={a.coords} icon={markerIcon}>
+              <Popup>
+                <div className="space-y-1">
+                  <div className="font-semibold">{a.title}</div>
+                  <div className="text-sm">
+                    {a.city} • {a.durationMin} min • {a.level}
                   </div>
-                ))}
-              </div>
+                  <div className="text-sm">Par {a.coachName}</div>
+                  <button
+                    onClick={() => openBookingModal(a)}
+                    className="mt-2 inline-flex items-center justify-center px-3 py-2 rounded-md bg-primary-700 text-white hover:bg-primary-800 transition-colors"
+                    type="button"
+                  >
+                    Réserver
+                  </button>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
 
-              <p className="text-xs text-neutral-500 mt-4">
-                * Données de démonstration (mock) pour le rattrapage.
-              </p>
-            </div>
-          </aside>
+          <SetViewOnLocation position={position} />
+        </MapContainer>
+      </div>
+
+      {/* LIST */}
+      <div className="container-custom">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-xl font-bold mb-4">Activités disponibles</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {activities.map((a) => (
+              <div key={a.id} className="bg-white border rounded-xl p-5 shadow-card">
+                <h3 className="font-semibold text-lg mb-1">{a.title}</h3>
+                <p className="text-sm text-neutral-600 mb-3">
+                  {a.city} • {a.durationMin} min • {a.level}
+                </p>
+                <p className="text-sm text-neutral-600 mb-4">Coach : {a.coachName}</p>
+
+                <button
+                  onClick={() => openBookingModal(a)}
+                  className="btn-primary w-full"
+                  type="button"
+                >
+                  Réserver (date + heure)
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* MODAL */}
+      {isModalOpen && selectedActivity && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-title"
+        >
+          <div className="w-full max-w-lg bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div className="p-6 border-b">
+              <h2 id="booking-title" className="text-xl font-bold">
+                Réserver : {selectedActivity.title}
+              </h2>
+              <p className="text-sm text-neutral-600 mt-1">
+                Choisissez une date et un créneau horaire.
+              </p>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {successMsg && (
+                <div className="border border-green-200 bg-green-50 text-green-800 p-3 rounded-lg">
+                  {successMsg}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">
+                  Date
+                </label>
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">
+                  Créneau horaire
+                </label>
+                <select
+                  value={selectedTime}
+                  onChange={(e) => setSelectedTime(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-300"
+                >
+                  {timeSlots.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="text-sm text-neutral-600">
+                <strong>Coach :</strong> {selectedActivity.coachName} <br />
+                <strong>Lieu :</strong> {selectedActivity.city} <br />
+                <strong>Durée :</strong> {selectedActivity.durationMin} min
+              </div>
+            </div>
+
+            <div className="p-6 border-t flex flex-col sm:flex-row gap-3 sm:justify-end">
+              <button type="button" className="btn-outline" onClick={closeBookingModal}>
+                Annuler
+              </button>
+              <button type="button" className="btn-primary" onClick={handleConfirm}>
+                Confirmer la réservation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
