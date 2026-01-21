@@ -32,17 +32,17 @@ export default function CoachPublish() {
       // ✅ VITE_API_URL = "http://localhost:5000/api" (chez toi)
       const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
-      const res = await fetch(`${baseUrl}/activities`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          title,
-          description,
-        }),
-      });
+     const res = await fetch(`${baseUrl}/coach/activities`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  },
+  body: JSON.stringify({
+    title,
+    description,
+  }),
+});
 
       if (!res.ok) {
         const data = await res.json().catch(() => null);
