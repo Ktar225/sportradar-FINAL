@@ -1,30 +1,32 @@
 import mongoose from "mongoose";
 
-const activitySchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
-  },
-  name: {
-    type: String,
-    required: true,
-  },
-  type: {
-    type: String,
-    default: "Autre",
-  },
-  date: {
-    type: String, // tu peux utiliser "Date" si tu veux un format ISO
-  },
-  time: {
-    type: String,
-  },
-  duration: {
-    type: String,
-  },
-});
+const activitySchema = new mongoose.Schema(
+  {
+    coach: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
-const Activity = mongoose.model("Activity", activitySchema);
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-export default Activity;
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    // ⏭️ à venir plus tard
+    date: Date,
+    time: String,
+    location: String,
+
+  },
+  { timestamps: true }
+);
+
+export default mongoose.model("Activity", activitySchema);
