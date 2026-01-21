@@ -1,20 +1,26 @@
-import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import axios from 'axios';
-import { User } from '../types';
+import { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import axios from "axios";
+import { User } from "../types";
 
 // ✅ Configuration Axios
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
 });
+
+type Role = "user" | "coach" | "business" | "admin";
 
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isBusinessUser: boolean;
   isLoading: boolean;
-  login: (email: string, password: string, isBusiness?: boolean) => Promise<void>;
+
+  // ✅ on retourne le user pour pouvoir rediriger selon role
+  login: (email: string, password: string, isBusiness?: boolean) => Promise<User>;
   logout: () => void;
-  register: (data: RegisterData, isBusiness?: boolean) => Promise<void>;
+
+  // ✅ on retourne aussi le user après register
+  register: (data: RegisterData, isBusiness?: boolean) => Promise<User>;
 }
 
 interface RegisterData {
@@ -22,7 +28,9 @@ interface RegisterData {
   lastName: string;
   email: string;
   password: string;
-  isBusinessUser?: boolean;
+
+  // ✅ IMPORTANT : role envoyé au backend (coach / user / business)
+  role?: Role;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -35,18 +43,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem("token");
         if (!token) {
           setIsLoading(false);
           return;
         }
 
-        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        const response = await api.get('/auth/me');
+        api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+        const response = await api.get("/auth/me");
         setUser(response.data);
       } catch (err) {
-        console.error('❌ Erreur vérification authentification:', err);
-        localStorage.removeItem('token');
+        console.error("❌ Erreur vérification authentification:", err);
+        localStorage.removeItem("token");
       } finally {
         setIsLoading(false);
       }
@@ -55,53 +63,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth();
   }, []);
 
-  // ✅ Connexion (utilisateur ou entreprise)
+  // ✅ Connexion (utilisateur / coach / entreprise / admin)
   const login = async (email: string, password: string, isBusiness = false) => {
     try {
-      const route = '/auth/login';
       const response = await api.post(
-        route,
+        "/auth/login",
         { email, password, isBusinessLogin: isBusiness },
-        { headers: { 'Content-Type': 'application/json' } } // 👈 Forçage explicite du header
+        { headers: { "Content-Type": "application/json" } }
       );
 
-      // ✅ Stocker le token
-      localStorage.setItem('token', response.data.token);
-      api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+      localStorage.setItem("token", response.data.token);
+      api.defaults.headers.common["Authorization"] = `Bearer ${response.data.token}`;
+
       setUser(response.data.user);
 
-      console.log('✅ Connexion réussie :', response.data.user.email);
+      console.log("✅ Connexion réussie :", response.data.user.email);
+
+      // ✅ on renvoie le user pour décider où rediriger
+      return response.data.user as User;
     } catch (err: any) {
-      console.error('❌ Erreur de connexion:', err.response?.data || err.message);
-      throw new Error(
-        err.response?.data?.msg || 'Erreur de connexion. Veuillez réessayer.'
-      );
+      console.error("❌ Erreur de connexion:", err.response?.data || err.message);
+      throw new Error(err.response?.data?.msg || "Erreur de connexion. Veuillez réessayer.");
     }
   };
 
-  // ✅ Inscription (utilisateur ou entreprise)
+  // ✅ Inscription (user / coach / business)
   const register = async (data: RegisterData, isBusiness = false) => {
     try {
-      const route = '/auth/register';
-      const response = await api.post(
-        route,
-        { ...data, isBusinessUser: isBusiness },
-        { headers: { 'Content-Type': 'application/json' } }
-      );
+      // ✅ Si entreprise : role business (sécurité)
+      const payload = {
+        ...data,
+        isBusinessUser: isBusiness,
+        role: isBusiness ? "business" : (data.role || "user"),
+      };
 
-      localStorage.setItem('token', response.data.token);
-      api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+      const response = await api.post("/auth/register", payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      localStorage.setItem("token", response.data.token);
+      api.defaults.headers.common["Authorization"] = `Bearer ${response.data.token}`;
+
       setUser(response.data.user);
-    } catch (err) {
-      console.error("❌ Erreur d'inscription:", err);
-      throw new Error("Erreur lors de l'inscription");
+
+      return response.data.user as User;
+    } catch (err: any) {
+      console.error("❌ Erreur d'inscription:", err.response?.data || err.message);
+      throw new Error(err.response?.data?.msg || "Erreur lors de l'inscription");
     }
   };
 
   // ✅ Déconnexion
   const logout = () => {
-    localStorage.removeItem('token');
-    delete api.defaults.headers.common['Authorization'];
+    localStorage.removeItem("token");
+    delete api.defaults.headers.common["Authorization"];
     setUser(null);
   };
 
@@ -125,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }
