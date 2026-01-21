@@ -14,7 +14,7 @@ export default function BecomeCoachPage() {
     <div className="bg-white">
       {/* HERO */}
       <section className="bg-neutral-50 border-b">
-        <div className="container-custom py-14 md:py-18">
+        <div className="container-custom py-14 md:py-20">
           <div className="max-w-3xl">
             <h1 className="text-4xl md:text-5xl font-bold mb-5 text-neutral-900">
               Coach sportif ou association : proposez vos activités sportives locales sur SportRadar
@@ -60,7 +60,7 @@ export default function BecomeCoachPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="card p-6 text-center">
+            <div className="bg-white border rounded-xl p-6 text-center shadow-card">
               <Users className="h-10 w-10 mx-auto mb-4 text-primary-600" />
               <h3 className="text-xl font-semibold mb-2">Visibilité locale</h3>
               <p className="text-neutral-700">
@@ -68,7 +68,7 @@ export default function BecomeCoachPage() {
               </p>
             </div>
 
-            <div className="card p-6 text-center">
+            <div className="bg-white border rounded-xl p-6 text-center shadow-card">
               <CalendarCheck className="h-10 w-10 mx-auto mb-4 text-primary-600" />
               <h3 className="text-xl font-semibold mb-2">Réservations simplifiées</h3>
               <p className="text-neutral-700">
@@ -76,7 +76,7 @@ export default function BecomeCoachPage() {
               </p>
             </div>
 
-            <div className="card p-6 text-center">
+            <div className="bg-white border rounded-xl p-6 text-center shadow-card">
               <TrendingUp className="h-10 w-10 mx-auto mb-4 text-primary-600" />
               <h3 className="text-xl font-semibold mb-2">Développez votre activité</h3>
               <p className="text-neutral-700">
@@ -98,7 +98,7 @@ export default function BecomeCoachPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-3">
                 <ClipboardList className="h-6 w-6 text-primary-700" />
                 <h3 className="text-xl font-semibold">Publier une activité</h3>
@@ -108,7 +108,7 @@ export default function BecomeCoachPage() {
               </p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-3">
                 <CalendarCheck className="h-6 w-6 text-primary-700" />
                 <h3 className="text-xl font-semibold">Définir des créneaux</h3>
@@ -119,7 +119,7 @@ export default function BecomeCoachPage() {
               </p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-3">
                 <MapPin className="h-6 w-6 text-primary-700" />
                 <h3 className="text-xl font-semibold">Localisation</h3>
@@ -129,7 +129,7 @@ export default function BecomeCoachPage() {
               </p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-3">
                 <Users className="h-6 w-6 text-primary-700" />
                 <h3 className="text-xl font-semibold">Suivi des réservations</h3>
@@ -139,7 +139,7 @@ export default function BecomeCoachPage() {
               </p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-3">
                 <TrendingUp className="h-6 w-6 text-primary-700" />
                 <h3 className="text-xl font-semibold">Croissance</h3>
@@ -149,7 +149,7 @@ export default function BecomeCoachPage() {
               </p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-3">
                 <ShieldCheck className="h-6 w-6 text-primary-700" />
                 <h3 className="text-xl font-semibold">Confiance</h3>
@@ -173,25 +173,25 @@ export default function BecomeCoachPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <p className="text-sm text-neutral-500 mb-2">Étape 1</p>
               <h3 className="text-xl font-semibold mb-2">Créer un compte</h3>
               <p className="text-neutral-700">Inscription coach/association en quelques minutes.</p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <p className="text-sm text-neutral-500 mb-2">Étape 2</p>
               <h3 className="text-xl font-semibold mb-2">Publier une activité</h3>
               <p className="text-neutral-700">Titre, description, niveau, catégorie.</p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <p className="text-sm text-neutral-500 mb-2">Étape 3</p>
               <h3 className="text-xl font-semibold mb-2">Ajouter un créneau</h3>
               <p className="text-neutral-700">Date + heure + lieu pour permettre la réservation.</p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <p className="text-sm text-neutral-500 mb-2">Étape 4</p>
               <h3 className="text-xl font-semibold mb-2">Recevoir des réservations</h3>
               <p className="text-neutral-700">Suivi des inscriptions et gestion des participants.</p>
@@ -215,20 +215,18 @@ export default function BecomeCoachPage() {
         <div className="container-custom">
           <div className="max-w-3xl mb-10">
             <h2 className="text-3xl font-bold mb-4">FAQ</h2>
-            <p className="text-neutral-700">
-              Quelques questions fréquentes (très bon pour le SEO).
-            </p>
+            <p className="text-neutral-700">Quelques questions fréquentes (très bon pour le SEO).</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <h3 className="text-lg font-semibold mb-2">Est-ce réservé aux coachs sportifs ?</h3>
               <p className="text-neutral-700">
                 Non, les associations sportives et structures locales peuvent aussi publier des activités.
               </p>
             </div>
 
-            <div className="card p-6">
+            <div className="bg-white border rounded-xl p-6 shadow-card">
               <h3 className="text-lg font-semibold mb-2">
                 Comment les utilisateurs réservent une séance ?
               </h3>
@@ -244,9 +242,7 @@ export default function BecomeCoachPage() {
       <section className="py-16">
         <div className="container-custom">
           <div className="bg-neutral-900 text-white rounded-2xl p-8 md:p-12">
-            <h2 className="text-3xl font-bold mb-3">
-              Prêt à proposer vos activités sportives ?
-            </h2>
+            <h2 className="text-3xl font-bold mb-3">Prêt à proposer vos activités sportives ?</h2>
             <p className="text-white/80 mb-6">
               Créez votre compte coach/association et commencez à publier des activités sportives locales.
             </p>
