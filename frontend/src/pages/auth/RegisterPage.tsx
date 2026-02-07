@@ -10,7 +10,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
 
-  // ✅ Nouveau : type de compte (au lieu d’une simple checkbox)
+  // ✅ Type de compte
   const [accountType, setAccountType] = useState<AccountType>("user");
 
   const [isLoading, setIsLoading] = useState(false);
@@ -40,15 +40,24 @@ export default function RegisterPage() {
           lastName,
           email,
           password,
-          role, // ✅ AJOUT IMPORTANT
+          role, // ✅ important
         },
         isBusinessUser
       );
 
-      // ✅ Redirection
-      if (role === "business") navigate("/business", { replace: true });
-      else if (role === "coach") navigate("/dashboard", { replace: true }); // (on fera un /coach plus tard)
-      else navigate("/dashboard", { replace: true });
+      // ✅ Redirection (IMPORTANT : coach/business => dépôt de preuve)
+      if (role === "business") {
+        navigate("/coachs-associations?type=business", { replace: true });
+        return;
+      }
+
+      if (role === "coach") {
+        navigate("/coachs-associations?type=coach", { replace: true });
+        return;
+      }
+
+      // ✅ user normal
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       console.error("Erreur d'inscription :", err);
       setError("Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
@@ -78,9 +87,7 @@ export default function RegisterPage() {
           <div className="space-y-4">
             {/* ✅ Type de compte */}
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">
-                Type de compte
-              </label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">Type de compte</label>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
@@ -127,7 +134,7 @@ export default function RegisterPage() {
               </div>
 
               <p className="text-xs text-neutral-500 mt-2">
-                Coach = publier des activités et recevoir des réservations (à venir).
+                Coach/Entreprise : dépôt d’un justificatif d’activité demandé après inscription.
               </p>
             </div>
 
@@ -148,11 +155,7 @@ export default function RegisterPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="block w-full pl-10 pr-3 py-2 border border-neutral-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
-                  placeholder={
-                    accountType === "business"
-                      ? "Nom de l’entreprise"
-                      : "Jean Dupont"
-                  }
+                  placeholder={accountType === "business" ? "Nom de l’entreprise" : "Jean Dupont"}
                 />
               </div>
             </div>
@@ -206,11 +209,7 @@ export default function RegisterPage() {
 
           {/* Bouton */}
           <div>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="btn-primary w-full flex justify-center items-center"
-            >
+            <button type="submit" disabled={isLoading} className="btn-primary w-full flex justify-center items-center">
               {isLoading && <Loader2 className="h-5 w-5 mr-2 animate-spin" />}
               Créer mon compte
             </button>
