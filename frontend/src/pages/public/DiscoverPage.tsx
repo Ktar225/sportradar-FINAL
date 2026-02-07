@@ -62,7 +62,14 @@ export default function DiscoverPage() {
   const [selectedActivity, setSelectedActivity] = useState<ActivityLite | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>(timeSlots[0]);
+
+  // ✅ NEW: participants
+  const [participants, setParticipants] = useState<number>(1);
+
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // ✅ NEW: auth (ajuste la clé si besoin)
+  const isLoggedIn = !!localStorage.getItem("token");
 
   // ✅ Base API (ton VITE_API_URL est déjà ".../api")
   const apiBase = useMemo(() => {
@@ -142,33 +149,59 @@ export default function DiscoverPage() {
     setSelectedActivity(activity);
     setSelectedDate("");
     setSelectedTime(timeSlots[0]);
+
+    // ✅ NEW: reset participants
+    setParticipants(1);
+
     setSuccessMsg(null);
+
+    // ✅ NEW: reset error (évite un message global qui reste affiché)
+    setError(null);
+
     setIsModalOpen(true);
   };
 
   const closeBookingModal = () => {
     setIsModalOpen(false);
     setSelectedActivity(null);
+
+    // ✅ NEW: reset msgs
+    setSuccessMsg(null);
+    setError(null);
   };
 
   const handleConfirm = () => {
     if (!selectedActivity) return;
 
+    // ✅ validation date
     if (!selectedDate) {
       setSuccessMsg(null);
       setError("Veuillez sélectionner une date pour réserver.");
       return;
     }
 
+    // ✅ NEW: validation participants
+    if (!participants || participants < 1 || participants > 10) {
+      setSuccessMsg(null);
+      setError("Veuillez choisir un nombre de participants valide (1 à 10).");
+      return;
+    }
+
+    // ✅ NEW: blocage si pas connecté
+    if (!isLoggedIn) {
+      setSuccessMsg(null);
+      setError("Vous devez être connecté(e) pour finaliser une réservation.");
+      return;
+    }
+
     // ✅ Démo front (reservation API plus tard)
     setError(null);
     setSuccessMsg(
-      `Réservation confirmée (démo) : "${selectedActivity.title}" le ${selectedDate} à ${selectedTime}.`
+      `Réservation confirmée (démo) : "${selectedActivity.title}" le ${selectedDate} à ${selectedTime} pour ${participants} personne(s).`
     );
 
     setTimeout(() => {
       closeBookingModal();
-      setSuccessMsg(null);
     }, 1500);
   };
 
@@ -287,10 +320,17 @@ export default function DiscoverPage() {
               <h2 id="booking-title" className="text-xl font-bold">
                 Réserver : {selectedActivity.title}
               </h2>
-              <p className="text-sm text-neutral-600 mt-1">Choisissez une date et un créneau horaire.</p>
+              <p className="text-sm text-neutral-600 mt-1">Choisissez une date, un créneau horaire et le nombre de participants.</p>
             </div>
 
             <div className="p-6 space-y-4">
+              {/* ✅ message info si pas connecté */}
+              {!isLoggedIn && (
+                <div className="border border-amber-200 bg-amber-50 text-amber-800 p-3 rounded-lg text-sm">
+                  Vous pouvez préparer votre réservation, mais la confirmation finale nécessite une connexion.
+                </div>
+              )}
+
               {successMsg && (
                 <div className="border border-green-200 bg-green-50 text-green-800 p-3 rounded-lg">
                   {successMsg}
@@ -320,6 +360,22 @@ export default function DiscoverPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              {/* ✅ NEW: participants */}
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">
+                  Nombre de participants
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={participants}
+                  onChange={(e) => setParticipants(Number(e.target.value))}
+                  className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-100"
+                />
+                <p className="text-xs text-neutral-500 mt-1">Max 10 (exemple).</p>
               </div>
 
               <div className="text-sm text-neutral-600">
