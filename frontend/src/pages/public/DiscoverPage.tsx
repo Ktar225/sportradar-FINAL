@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import { useAuth } from "../../contexts/AuthContext"; // ✅ ajuste le chemin si besoin
 
 // ✅ Icône Leaflet (fix pour Vite/React)
 const markerIcon = new L.Icon({
@@ -50,6 +51,10 @@ type ActivityLite = {
 const timeSlots = ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"];
 
 export default function DiscoverPage() {
+  // ✅ Auth
+  const { user, token } = useAuth() as any; // ← si ton context n’a pas token, enlève-le
+  const isLoggedIn = !!user || !!token;
+
   const [position, setPosition] = useState<[number, number] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,9 +72,6 @@ export default function DiscoverPage() {
   const [participants, setParticipants] = useState<number>(1);
 
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
-  // ✅ NEW: auth (ajuste la clé si besoin)
-  const isLoggedIn = !!localStorage.getItem("token");
 
   // ✅ Base API (ton VITE_API_URL est déjà ".../api")
   const apiBase = useMemo(() => {
@@ -129,8 +131,8 @@ export default function DiscoverPage() {
             coords,
             coachName,
             description: a.description,
-            level: "Tous niveaux", // placeholder (si tu ajoutes level plus tard en DB)
-            price: "—", // placeholder (si tu ajoutes price plus tard)
+            level: "Tous niveaux",
+            price: "—",
           };
         });
 
@@ -149,23 +151,18 @@ export default function DiscoverPage() {
     setSelectedActivity(activity);
     setSelectedDate("");
     setSelectedTime(timeSlots[0]);
-
-    // ✅ NEW: reset participants
-    setParticipants(1);
-
+    setParticipants(1); // ✅ NEW
     setSuccessMsg(null);
-
-    // ✅ NEW: reset error (évite un message global qui reste affiché)
-    setError(null);
-
+    setError(null); // ✅ NEW: évite les erreurs globales qui restent
     setIsModalOpen(true);
   };
 
   const closeBookingModal = () => {
     setIsModalOpen(false);
     setSelectedActivity(null);
-
-    // ✅ NEW: reset msgs
+    setSelectedDate("");
+    setSelectedTime(timeSlots[0]);
+    setParticipants(1);
     setSuccessMsg(null);
     setError(null);
   };
@@ -173,14 +170,12 @@ export default function DiscoverPage() {
   const handleConfirm = () => {
     if (!selectedActivity) return;
 
-    // ✅ validation date
     if (!selectedDate) {
       setSuccessMsg(null);
       setError("Veuillez sélectionner une date pour réserver.");
       return;
     }
 
-    // ✅ NEW: validation participants
     if (!participants || participants < 1 || participants > 10) {
       setSuccessMsg(null);
       setError("Veuillez choisir un nombre de participants valide (1 à 10).");
@@ -210,8 +205,8 @@ export default function DiscoverPage() {
       <div className="text-center mb-6">
         <h1 className="text-2xl font-bold mb-2">Découvrir les activités autour de vous</h1>
         <p className="text-neutral-600">
-          Consultez la carte puis réservez une activité en choisissant une <strong>date</strong> et un{" "}
-          <strong>créneau horaire</strong>.
+          Consultez la carte puis réservez une activité en choisissant une <strong>date</strong>, un{" "}
+          <strong>créneau horaire</strong> et le <strong>nombre de participants</strong>.
         </p>
       </div>
 
@@ -239,7 +234,7 @@ export default function DiscoverPage() {
             </Marker>
           )}
 
-          {/* Markers (uniquement si coords existent) */}
+          {/* Markers */}
           {activities
             .filter((a) => a.coords)
             .map((a) => (
@@ -320,11 +315,12 @@ export default function DiscoverPage() {
               <h2 id="booking-title" className="text-xl font-bold">
                 Réserver : {selectedActivity.title}
               </h2>
-              <p className="text-sm text-neutral-600 mt-1">Choisissez une date, un créneau horaire et le nombre de participants.</p>
+              <p className="text-sm text-neutral-600 mt-1">
+                Choisissez une date, un créneau horaire et le nombre de participants.
+              </p>
             </div>
 
             <div className="p-6 space-y-4">
-              {/* ✅ message info si pas connecté */}
               {!isLoggedIn && (
                 <div className="border border-amber-200 bg-amber-50 text-amber-800 p-3 rounded-lg text-sm">
                   Vous pouvez préparer votre réservation, mais la confirmation finale nécessite une connexion.
@@ -362,7 +358,6 @@ export default function DiscoverPage() {
                 </select>
               </div>
 
-              {/* ✅ NEW: participants */}
               <div>
                 <label className="block text-sm font-medium text-neutral-700 mb-1">
                   Nombre de participants
