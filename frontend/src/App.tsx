@@ -15,6 +15,9 @@ const BusinessInfoPage = lazy(() => import("./pages/public/BusinessInfoPage"));
 const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/auth/RegisterPage"));
 
+// ✅ NEW: Coach & Association page
+const CoachAssociationPage = lazy(() => import("./pages/public/CoachAssociationPage"));
+
 // Legal pages
 const CGVPage = lazy(() => import("./pages/CGV"));
 const CookiesPage = lazy(() => import("./pages/Cookies"));
@@ -60,7 +63,6 @@ function RequireRole({
   const { isAuthenticated, user, isLoading } = useAuth();
 
   if (isLoading) return <LoadingSpinner />;
-
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
   const role = (user?.role as Role) || "user";
@@ -86,6 +88,9 @@ function App() {
             <Route path="/business-info" element={<BusinessInfoPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+
+            {/* ✅ NEW: Coachs / Associations (dépôt justificatif) */}
+            <Route path="/coachs-associations" element={<CoachAssociationPage />} />
 
             {/* ✅ Pages légales */}
             <Route path="/cgv" element={<CGVPage />} />
