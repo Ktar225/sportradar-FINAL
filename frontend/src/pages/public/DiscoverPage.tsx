@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useAuth } from "../../contexts/AuthContext"; // ✅ ajuste le chemin si besoin
+import { useAuth } from "../../contexts/AuthContext";
 
 // ✅ Icône Leaflet (fix pour Vite/React)
 const markerIcon = new L.Icon({
@@ -51,9 +51,9 @@ type ActivityLite = {
 const timeSlots = ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"];
 
 export default function DiscoverPage() {
-  // ✅ Auth
-  const { user, token } = useAuth() as any; // ← si ton context n’a pas token, enlève-le
-  const isLoggedIn = !!user || !!token;
+  // ✅ Auth (compatible avec ton AuthContext)
+  const { isAuthenticated, isLoading } = useAuth();
+  const isLoggedIn = isAuthenticated;
 
   const [position, setPosition] = useState<[number, number] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -131,8 +131,8 @@ export default function DiscoverPage() {
             coords,
             coachName,
             description: a.description,
-            level: "Tous niveaux",
-            price: "—",
+            level: "Tous niveaux", // placeholder
+            price: "—", // placeholder
           };
         });
 
@@ -151,9 +151,9 @@ export default function DiscoverPage() {
     setSelectedActivity(activity);
     setSelectedDate("");
     setSelectedTime(timeSlots[0]);
-    setParticipants(1); // ✅ NEW
+    setParticipants(1);
     setSuccessMsg(null);
-    setError(null); // ✅ NEW: évite les erreurs globales qui restent
+    setError(null);
     setIsModalOpen(true);
   };
 
@@ -182,7 +182,14 @@ export default function DiscoverPage() {
       return;
     }
 
-    // ✅ NEW: blocage si pas connecté
+    // ✅ évite les comportements bizarres pendant le checkAuth (refresh)
+    if (isLoading) {
+      setSuccessMsg(null);
+      setError("Vérification de votre connexion en cours… veuillez réessayer.");
+      return;
+    }
+
+    // ✅ blocage si pas connecté
     if (!isLoggedIn) {
       setSuccessMsg(null);
       setError("Vous devez être connecté(e) pour finaliser une réservation.");
@@ -321,7 +328,13 @@ export default function DiscoverPage() {
             </div>
 
             <div className="p-6 space-y-4">
-              {!isLoggedIn && (
+              {isLoading && (
+                <div className="border border-neutral-200 bg-neutral-50 text-neutral-800 p-3 rounded-lg text-sm">
+                  Vérification de votre connexion…
+                </div>
+              )}
+
+              {!isLoading && !isLoggedIn && (
                 <div className="border border-amber-200 bg-amber-50 text-amber-800 p-3 rounded-lg text-sm">
                   Vous pouvez préparer votre réservation, mais la confirmation finale nécessite une connexion.
                 </div>
